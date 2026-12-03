@@ -1,5 +1,6 @@
 package com.unibudget.view;
 
+import com.unibudget.controller.CategoryController;
 import com.unibudget.controller.TransactionController;
 import com.unibudget.model.Category;
 import com.unibudget.model.Transaction;
@@ -198,6 +199,10 @@ public class TransactionPanel extends JPanel implements RefreshableView {
         JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttonsPanel.setOpaque(false);
 
+        JButton categoriesButton = new JButton("Categories...");
+        categoriesButton.setFocusPainted(false);
+        categoriesButton.addActionListener(event -> handleManageCategories());
+
         JButton exportCsvButton = new JButton("Export CSV");
         exportCsvButton.setFocusPainted(false);
         exportCsvButton.addActionListener(event -> handleExportCsv());
@@ -211,6 +216,7 @@ public class TransactionPanel extends JPanel implements RefreshableView {
         JButton softDeleteButton = ThemePalette.createDangerButton("Soft Delete");
         softDeleteButton.addActionListener(event -> handleSoftDeleteSelected());
 
+        buttonsPanel.add(categoriesButton);
         buttonsPanel.add(exportCsvButton);
         buttonsPanel.add(addButton);
         buttonsPanel.add(editButton);
@@ -241,6 +247,7 @@ public class TransactionPanel extends JPanel implements RefreshableView {
     @Override
     public void refreshData(String monthYear) {
         this.selectedMonthYear = monthYear;
+        loadCategoriesIntoFilter();
         performSearch();
     }
 
@@ -312,6 +319,15 @@ public class TransactionPanel extends JPanel implements RefreshableView {
             }
         }
         return null;
+    }
+
+    private void handleManageCategories() {
+        Frame ownerFrame = (Frame) SwingUtilities.getWindowAncestor(this);
+        CategoryDialog dialog = new CategoryDialog(ownerFrame, new CategoryController());
+        dialog.setVisible(true);
+        if (dialog.wereCategoriesModified()) {
+            onDataChanged.run();
+        }
     }
 
     private void handleExportCsv() {
