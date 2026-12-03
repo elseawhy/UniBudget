@@ -3,8 +3,10 @@ package com.unibudget;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.unibudget.controller.AuthController;
 import com.unibudget.util.DatabaseConnection;
+import com.unibudget.util.DatabaseInitializer;
 import com.unibudget.view.LoginFrame;
 import com.unibudget.view.MainDashboardFrame;
+import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -18,12 +20,24 @@ public class Main {
         configureLookAndFeel();
 
         SwingUtilities.invokeLater(() -> {
+            try {
+                DatabaseInitializer.initializeDatabase();
+            } catch (SQLException exception) {
+                JOptionPane.showMessageDialog(
+                        null,
+                        "Unable to initialize or connect to the MariaDB database.\n"
+                                + "Please ensure MariaDB is running and config/database.properties\n"
+                                + "has valid credentials.\n\nDetails: " + exception.getMessage(),
+                        "Database Initialization Error",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             if (!DatabaseConnection.testConnection()) {
                 JOptionPane.showMessageDialog(
                         null,
                         "Unable to connect to the MariaDB database.\n"
-                                + "Please ensure MariaDB is running, sql/schema.sql has been imported,\n"
-                                + "and config/database.properties has valid credentials.",
+                                + "Please check config/database.properties and try again.",
                         "Database Connection Error",
                         JOptionPane.ERROR_MESSAGE);
                 return;

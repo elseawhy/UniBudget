@@ -47,7 +47,7 @@ src/com/unibudget/
 ├── dao/                      # JDBC data access layer (UserDAO, CategoryDAO, TransactionDAO, BudgetDAO)
 ├── controller/               # Business logic & forecaster (AuthController, TransactionController, BudgetController, ForecastController)
 ├── view/                     # Swing UI (LoginFrame, MainDashboardFrame, OverviewPanel, TransactionPanel, BudgetPanel, AnalyticsPanel, TrashPanel)
-└── util/                     # DatabaseConfig, DatabaseConnection, PasswordHasher, CurrencyFormatter, PdfReportGenerator
+└── util/                     # DatabaseConfig, DatabaseConnection, DatabaseInitializer, PasswordHasher, CurrencyFormatter, PdfReportGenerator
 ```
 
 ---
@@ -58,16 +58,19 @@ src/com/unibudget/
 - **JDK 17+** (tested on OpenJDK 27)
 - **MariaDB** or **MySQL** running on `localhost:3306`
 
-### 1. Import Database Schema & Sample Data
-```bash
-mariadb -u root -p < sql/schema.sql
-mariadb -u root -p < sql/seed.sql
-```
-
-### 2. Configure Database Credentials
+### 1. Configure Database Credentials
 Copy the example configuration file and enter your local MariaDB/MySQL credentials:
 ```bash
 cp config/database.properties.example config/database.properties
+```
+
+### 2. Automatic Database Setup (Optional Demo Seed Data)
+On first launch, **UniBudget automatically creates `unibudget_db`, all 4 tables, and the 9 default categories** if they do not exist yet.
+
+If you also want sample demo transactions and budgets preloaded (`student1` / `password123`), optionally import `sql/seed.sql`:
+```bash
+mariadb -u root -p < sql/schema.sql
+mariadb -u root -p < sql/seed.sql
 ```
 
 ### 3. Build & Run
