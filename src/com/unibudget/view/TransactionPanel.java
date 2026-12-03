@@ -4,6 +4,7 @@ import com.unibudget.controller.TransactionController;
 import com.unibudget.model.Category;
 import com.unibudget.model.Transaction;
 import com.unibudget.model.User;
+import com.unibudget.util.CsvExporter;
 import com.unibudget.util.CurrencyFormatter;
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -11,12 +12,14 @@ import java.awt.FlowLayout;
 import java.awt.Frame;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -26,6 +29,7 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
@@ -194,6 +198,10 @@ public class TransactionPanel extends JPanel implements RefreshableView {
         JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttonsPanel.setOpaque(false);
 
+        JButton exportCsvButton = new JButton("Export CSV");
+        exportCsvButton.setFocusPainted(false);
+        exportCsvButton.addActionListener(event -> handleExportCsv());
+
         JButton addButton = ThemePalette.createSuccessButton("+ Add Transaction");
         addButton.addActionListener(event -> handleAddTransaction());
 
@@ -203,6 +211,7 @@ public class TransactionPanel extends JPanel implements RefreshableView {
         JButton softDeleteButton = ThemePalette.createDangerButton("Soft Delete");
         softDeleteButton.addActionListener(event -> handleSoftDeleteSelected());
 
+        buttonsPanel.add(exportCsvButton);
         buttonsPanel.add(addButton);
         buttonsPanel.add(editButton);
         buttonsPanel.add(softDeleteButton);
@@ -303,6 +312,46 @@ public class TransactionPanel extends JPanel implements RefreshableView {
             }
         }
         return null;
+    }
+
+    private void handleExportCsv() {
+        if (displayedTransactions.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "There are no transactions in the current view to export.",
+                    "Nothing to Export",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setDialogTitle("Export Filtered Transactions (CSV)");
+        fileChooser.setFileFilter(new FileNameExtensionFilter("CSV Files (*.csv)", "csv"));
+        fileChooser.setSelectedFile(new File("UniBudget_Transactions_" + selectedMonthYear + ".csv"));
+
+        if (fileChooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File targetFile = fileChooser.getSelectedFile();
+        if (!targetFile.getName().toLowerCase().endsWith(".csv")) {
+            targetFile = new File(targetFile.getAbsolutePath() + ".csv");
+        }
+
+        try {
+            CsvExporter.exportTransactions(targetFile, displayedTransactions);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Exported " + displayedTransactions.size() + " transaction(s) to:\n" + targetFile.getAbsolutePath(),
+                    "CSV Export Complete",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception exception) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Failed to export CSV:\n" + exception.getMessage(),
+                    "Export Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void handleAddTransaction() {
