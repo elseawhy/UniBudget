@@ -1,11 +1,14 @@
 package com.unibudget.util;
 
+import com.unibudget.model.BaseEntity;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 
 /**
- * Provides JDBC connections to the MariaDB database.
+ * Provides JDBC connections and shared ResultSet mapping helpers for MariaDB.
  */
 public final class DatabaseConnection {
 
@@ -28,10 +31,6 @@ public final class DatabaseConnection {
         cachedConfig = newConfig;
     }
 
-    public static synchronized void reloadConfig() {
-        cachedConfig = DatabaseConfig.load();
-    }
-
     public static Connection getConnection() throws SQLException {
         DatabaseConfig config = getConfig();
         return DriverManager.getConnection(
@@ -40,11 +39,14 @@ public final class DatabaseConnection {
                 config.getPassword());
     }
 
-    public static boolean testConnection() {
-        try (Connection connection = getConnection()) {
-            return connection != null && connection.isValid(3);
-        } catch (SQLException exception) {
-            return false;
+    public static void populateTimestamps(BaseEntity entity, ResultSet resultSet) throws SQLException {
+        Timestamp creationTimestamp = resultSet.getTimestamp("CreationTime");
+        if (creationTimestamp != null) {
+            entity.setCreationTime(creationTimestamp.toLocalDateTime());
+        }
+        Timestamp deletionTimestamp = resultSet.getTimestamp("DeletionTime");
+        if (deletionTimestamp != null) {
+            entity.setDeletionTime(deletionTimestamp.toLocalDateTime());
         }
     }
 }

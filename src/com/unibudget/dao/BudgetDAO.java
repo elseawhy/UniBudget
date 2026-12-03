@@ -6,7 +6,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -133,16 +132,7 @@ public class BudgetDAO {
         budget.setMonthYear(resultSet.getString("MonthYear"));
         budget.setMonthlyLimit(resultSet.getDouble("MonthlyLimit"));
         budget.setSpentAmount(resultSet.getDouble("SpentAmount"));
-
-        Timestamp creationTimestamp = resultSet.getTimestamp("CreationTime");
-        if (creationTimestamp != null) {
-            budget.setCreationTime(creationTimestamp.toLocalDateTime());
-        }
-
-        Timestamp deletionTimestamp = resultSet.getTimestamp("DeletionTime");
-        if (deletionTimestamp != null) {
-            budget.setDeletionTime(deletionTimestamp.toLocalDateTime());
-        }
+        DatabaseConnection.populateTimestamps(budget, resultSet);
         return budget;
     }
 }

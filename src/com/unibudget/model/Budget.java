@@ -13,9 +13,6 @@ public class Budget extends BaseEntity {
     private double monthlyLimit;
     private double spentAmount;
 
-    public Budget() {
-    }
-
     @Override
     public int getEntityId() {
         return budgetId;

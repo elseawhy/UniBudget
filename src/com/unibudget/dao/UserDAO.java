@@ -7,7 +7,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
 
 /**
  * Data Access Object for student user accounts in the USER table.
@@ -21,22 +20,6 @@ public class UserDAO {
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, username);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                if (resultSet.next()) {
-                    return mapRow(resultSet);
-                }
-            }
-        }
-        return null;
-    }
-
-    public User findById(int userId) throws SQLException {
-        String query = "SELECT UserID, Username, PasswordHash, MonthlyAllowance, CreationTime, DeletionTime "
-                + "FROM `USER` WHERE UserID = ? AND DeletionTime IS NULL";
-
-        try (Connection connection = DatabaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(query)) {
-            statement.setInt(1, userId);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
                     return mapRow(resultSet);
@@ -86,31 +69,13 @@ public class UserDAO {
         }
     }
 
-    public boolean softDelete(int userId) throws SQLException {
-        String query = "UPDATE `USER` SET DeletionTime = NOW() WHERE UserID = ? AND DeletionTime IS NULL";
-        try (Connection connection = DatabaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(query)) {
-            statement.setInt(1, userId);
-            return statement.executeUpdate() > 0;
-        }
-    }
-
     private User mapRow(ResultSet resultSet) throws SQLException {
         User user = new User();
         user.setUserId(resultSet.getInt("UserID"));
         user.setUsername(resultSet.getString("Username"));
         user.setPasswordHash(resultSet.getString("PasswordHash"));
         user.setMonthlyAllowance(resultSet.getDouble("MonthlyAllowance"));
-
-        Timestamp creationTimestamp = resultSet.getTimestamp("CreationTime");
-        if (creationTimestamp != null) {
-            user.setCreationTime(creationTimestamp.toLocalDateTime());
-        }
-
-        Timestamp deletionTimestamp = resultSet.getTimestamp("DeletionTime");
-        if (deletionTimestamp != null) {
-            user.setDeletionTime(deletionTimestamp.toLocalDateTime());
-        }
+        DatabaseConnection.populateTimestamps(user, resultSet);
         return user;
     }
 }

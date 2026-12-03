@@ -18,9 +18,6 @@ public class Transaction extends BaseEntity {
     private String paymentMethod;
     private String notes;
 
-    public Transaction() {
-    }
-
     @Override
     public int getEntityId() {
         return transactionId;

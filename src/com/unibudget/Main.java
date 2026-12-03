@@ -3,13 +3,11 @@ package com.unibudget;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.unibudget.controller.AuthController;
 import com.unibudget.util.DatabaseConfig;
-import com.unibudget.util.DatabaseConnection;
 import com.unibudget.util.DatabaseInitializer;
 import com.unibudget.view.DatabaseSetupDialog;
 import com.unibudget.view.LoginFrame;
 import com.unibudget.view.MainDashboardFrame;
 import java.sql.SQLException;
-import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
@@ -40,9 +38,7 @@ public class Main {
 
         try {
             DatabaseInitializer.initializeDatabase();
-            if (DatabaseConnection.testConnection()) {
-                return true;
-            }
+            return true;
         } catch (SQLException exception) {
             DatabaseSetupDialog setupDialog = new DatabaseSetupDialog(
                     null,
@@ -51,13 +47,6 @@ public class Main {
             setupDialog.setVisible(true);
             return setupDialog.isSavedAndConnected();
         }
-
-        JOptionPane.showMessageDialog(
-                null,
-                "Unable to connect to the MariaDB database.",
-                "Database Connection Error",
-                JOptionPane.ERROR_MESSAGE);
-        return false;
     }
 
     private static void configureLookAndFeel() {

@@ -7,7 +7,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -103,16 +102,7 @@ public class CategoryDAO {
         category.setCategoryName(resultSet.getString("CategoryName"));
         category.setCategoryType(resultSet.getString("CategoryType"));
         category.setDescription(resultSet.getString("Description"));
-
-        Timestamp creationTimestamp = resultSet.getTimestamp("CreationTime");
-        if (creationTimestamp != null) {
-            category.setCreationTime(creationTimestamp.toLocalDateTime());
-        }
-
-        Timestamp deletionTimestamp = resultSet.getTimestamp("DeletionTime");
-        if (deletionTimestamp != null) {
-            category.setDeletionTime(deletionTimestamp.toLocalDateTime());
-        }
+        DatabaseConnection.populateTimestamps(category, resultSet);
         return category;
     }
 }

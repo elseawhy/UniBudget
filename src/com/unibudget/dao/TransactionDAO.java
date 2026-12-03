@@ -9,7 +9,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -87,37 +86,6 @@ public class TransactionDAO {
             statement.setInt(2, userId);
             return statement.executeUpdate() > 0;
         }
-    }
-
-    public Transaction findById(int transactionId, int userId) throws SQLException {
-        String query = "SELECT transactionRow.TransactionID, transactionRow.UserID, transactionRow.CategoryID, "
-                + "categoryRow.CategoryName, categoryRow.CategoryType, transactionRow.Title, "
-                + "transactionRow.Amount, transactionRow.TransactionDate, transactionRow.PaymentMethod, "
-                + "transactionRow.Notes, transactionRow.CreationTime, transactionRow.DeletionTime "
-                + "FROM `TRANSACTION` transactionRow "
-                + "INNER JOIN `CATEGORY` categoryRow ON transactionRow.CategoryID = categoryRow.CategoryID "
-                + "WHERE transactionRow.TransactionID = ? AND transactionRow.UserID = ?";
-
-        try (Connection connection = DatabaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(query)) {
-            statement.setInt(1, transactionId);
-            statement.setInt(2, userId);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                if (resultSet.next()) {
-                    return mapRow(resultSet);
-                }
-            }
-        }
-        return null;
-    }
-
-    public List<Transaction> searchActive(
-            int userId,
-            String monthYear,
-            String keyword,
-            Integer categoryId,
-            String categoryType) throws SQLException {
-        return searchActive(userId, monthYear, keyword, categoryId, categoryType, null);
     }
 
     public List<Transaction> searchActive(
@@ -310,16 +278,7 @@ public class TransactionDAO {
 
         transaction.setPaymentMethod(resultSet.getString("PaymentMethod"));
         transaction.setNotes(resultSet.getString("Notes"));
-
-        Timestamp creationTimestamp = resultSet.getTimestamp("CreationTime");
-        if (creationTimestamp != null) {
-            transaction.setCreationTime(creationTimestamp.toLocalDateTime());
-        }
-
-        Timestamp deletionTimestamp = resultSet.getTimestamp("DeletionTime");
-        if (deletionTimestamp != null) {
-            transaction.setDeletionTime(deletionTimestamp.toLocalDateTime());
-        }
+        DatabaseConnection.populateTimestamps(transaction, resultSet);
         return transaction;
     }
 }

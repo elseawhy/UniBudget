@@ -10,16 +10,6 @@ public class User extends BaseEntity {
     private String passwordHash;
     private double monthlyAllowance;
 
-    public User() {
-    }
-
-    public User(int userId, String username, String passwordHash, double monthlyAllowance) {
-        this.userId = userId;
-        this.username = username;
-        this.passwordHash = passwordHash;
-        this.monthlyAllowance = monthlyAllowance;
-    }
-
     @Override
     public int getEntityId() {
         return userId;

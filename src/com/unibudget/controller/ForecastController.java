@@ -51,7 +51,11 @@ public class ForecastController {
 
         double monthlyAllowance = user.getMonthlyAllowance();
         double extraIncome = transactionDAO.getTotalByTypeForMonth(user.getUserId(), monthYear, Category.TYPE_INCOME);
-        double totalExpenses = transactionDAO.getTotalByTypeForMonth(user.getUserId(), monthYear, Category.TYPE_EXPENSE);
+        Map<String, Double> categoryTotals = transactionDAO.getExpenseTotalsByCategory(user.getUserId(), monthYear);
+        double totalExpenses = 0.0;
+        for (double categoryAmount : categoryTotals.values()) {
+            totalExpenses += categoryAmount;
+        }
         double totalAvailableFunds = monthlyAllowance + extraIncome;
         double remainingBalance = totalAvailableFunds - totalExpenses;
 
@@ -73,7 +77,6 @@ public class ForecastController {
                 projectedEndOfMonthBalance);
 
         List<Budget> activeBudgets = budgetDAO.findActiveWithSpendingByUserAndMonth(user.getUserId(), monthYear);
-        Map<String, Double> categoryTotals = transactionDAO.getExpenseTotalsByCategory(user.getUserId(), monthYear);
 
         int budgetHealthScore = calculateBudgetHealthScore(
                 totalAvailableFunds,
@@ -128,8 +131,7 @@ public class ForecastController {
             return null;
         }
         int estimatedDaysUntilDepleted = (int) Math.floor(totalAvailableFunds / averageDailySpend);
-        int clampedDayOfMonth = Math.max(1, Math.min(daysInMonth, estimatedDaysUntilDepleted));
-        return targetMonth.atDay(clampedDayOfMonth);
+        return targetMonth.atDay(Math.max(1, Math.min(daysInMonth, estimatedDaysUntilDepleted)));
     }
 
     private int calculateBudgetHealthScore(
@@ -145,11 +147,9 @@ public class ForecastController {
         double projectedRatio = projectedMonthlySpend / totalAvailableFunds;
 
         if (projectedRatio > 1.0) {
-            double overspendPenalty = Math.min(55.0, (projectedRatio - 1.0) * 90.0);
-            score -= overspendPenalty;
+            score -= Math.min(55.0, (projectedRatio - 1.0) * 90.0);
         } else if (projectedRatio > 0.85) {
-            double highBurnPenalty = ((projectedRatio - 0.85) / 0.15) * 15.0;
-            score -= highBurnPenalty;
+            score -= ((projectedRatio - 0.85) / 0.15) * 15.0;
         }
 
         for (Budget budget : activeBudgets) {

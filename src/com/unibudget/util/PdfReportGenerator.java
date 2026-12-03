@@ -30,6 +30,10 @@ public final class PdfReportGenerator {
     private static final Color PRIMARY_COLOR = new Color(30, 64, 175);
     private static final Color LIGHT_BACKGROUND = new Color(241, 245, 249);
     private static final Color BORDER_COLOR = new Color(203, 213, 225);
+    private static final DateTimeFormatter GENERATED_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final DateTimeFormatter RUN_OUT_DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("d MMM yyyy");
 
     private PdfReportGenerator() {
     }
@@ -91,10 +95,9 @@ public final class PdfReportGenerator {
         bannerCell.setPadding(14f);
 
         Paragraph titleParagraph = new Paragraph("UniBudget - Monthly Student Financial & Forecast Report", titleFont);
-        String generatedTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
         Paragraph metaParagraph = new Paragraph(
                 "User: " + user.getUsername() + "  |  Period: " + monthYear
-                        + "  |  Generated: " + generatedTime,
+                        + "  |  Generated: " + LocalDateTime.now().format(GENERATED_TIME_FORMATTER),
                 subtitleFont);
         metaParagraph.setSpacingBefore(4f);
 
@@ -132,7 +135,7 @@ public final class PdfReportGenerator {
                 labelFont,
                 bodyFont);
         String forecastOutcome = summary.getPredictedBrokeDate() != null
-                ? "Runs out: " + summary.getPredictedBrokeDate().format(DateTimeFormatter.ofPattern("d MMM yyyy"))
+                ? "Runs out: " + summary.getPredictedBrokeDate().format(RUN_OUT_DATE_FORMATTER)
                 : "Proj. Savings: " + CurrencyFormatter.formatRinggit(summary.getProjectedEndOfMonthBalance());
         addKeyValueCell(summaryTable, "Allowance Forecast", forecastOutcome, labelFont, bodyFont);
 
@@ -176,10 +179,7 @@ public final class PdfReportGenerator {
             recommendationParagraph.setSpacingAfter(2f);
             document.add(recommendationParagraph);
         }
-
-        Paragraph spacer = new Paragraph(" ");
-        spacer.setSpacingAfter(4f);
-        document.add(spacer);
+        document.add(new Paragraph(" "));
     }
 
     private static void addBudgetsTable(
