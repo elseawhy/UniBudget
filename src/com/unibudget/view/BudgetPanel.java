@@ -28,7 +28,7 @@ import javax.swing.table.DefaultTableModel;
 /**
  * Displays monthly category budget limits, live spent progress, and status alerts.
  */
-public class BudgetPanel extends JPanel {
+public class BudgetPanel extends JPanel implements RefreshableView {
 
     private static final String[] TABLE_COLUMNS = {
             "ID", "Category", "Month", "Monthly Limit", "Actual Spent", "Remaining", "Used %", "Status"
@@ -184,6 +184,7 @@ public class BudgetPanel extends JPanel {
         }
     }
 
+    @Override
     public void refreshData(String monthYear) {
         this.selectedMonthYear = monthYear;
         try {

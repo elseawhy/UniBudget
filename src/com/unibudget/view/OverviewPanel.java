@@ -23,7 +23,7 @@ import javax.swing.JTextArea;
  * Dashboard Overview panel showcasing KPI summary cards, Smart Allowance Forecaster,
  * Budget Health Score, and personalized student spending alerts/recommendations.
  */
-public class OverviewPanel extends JPanel {
+public class OverviewPanel extends JPanel implements RefreshableView {
 
     private final User currentUser;
     private final ForecastController forecastController;
@@ -245,6 +245,7 @@ public class OverviewPanel extends JPanel {
         return textArea;
     }
 
+    @Override
     public void refreshData(String monthYear) {
         try {
             latestForecastSummary = forecastController.generateMonthlyForecast(currentUser, monthYear);

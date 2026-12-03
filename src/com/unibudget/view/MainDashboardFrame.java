@@ -43,12 +43,7 @@ public class MainDashboardFrame extends JFrame {
 
     private JComboBox<String> monthSelectorComboBox;
     private JLabel studentMetaLabel;
-
-    private OverviewPanel overviewPanel;
-    private TransactionPanel transactionPanel;
-    private BudgetPanel budgetPanel;
-    private AnalyticsPanel analyticsPanel;
-    private TrashPanel trashPanel;
+    private List<RefreshableView> dashboardViews;
 
     public MainDashboardFrame(
             User currentUser,
@@ -74,15 +69,16 @@ public class MainDashboardFrame extends JFrame {
         String initialMonthYear = YearMonth.now().toString();
         add(createTopNavigationBar(initialMonthYear), BorderLayout.NORTH);
 
-        overviewPanel = new OverviewPanel(currentUser, forecastController, initialMonthYear);
-        transactionPanel = new TransactionPanel(
+        OverviewPanel overviewPanel = new OverviewPanel(currentUser, forecastController, initialMonthYear);
+        TransactionPanel transactionPanel = new TransactionPanel(
                 currentUser, transactionController, initialMonthYear, this::refreshAllTabs);
-        budgetPanel = new BudgetPanel(
+        BudgetPanel budgetPanel = new BudgetPanel(
                 currentUser, budgetController, initialMonthYear, this::refreshAllTabs);
-        analyticsPanel = new AnalyticsPanel(
+        AnalyticsPanel analyticsPanel = new AnalyticsPanel(
                 currentUser, transactionController, budgetController, initialMonthYear, this::handleExportPdfReport);
-        trashPanel = new TrashPanel(
+        TrashPanel trashPanel = new TrashPanel(
                 currentUser, transactionController, budgetController, this::refreshAllTabs);
+        dashboardViews = List.of(overviewPanel, transactionPanel, budgetPanel, analyticsPanel, trashPanel);
 
         JTabbedPane tabbedPane = new JTabbedPane();
         tabbedPane.setFont(ThemePalette.BOLD_BODY_FONT);
@@ -177,11 +173,9 @@ public class MainDashboardFrame extends JFrame {
     private void refreshAllTabs() {
         String selectedMonthYear = getSelectedMonthYear();
         studentMetaLabel.setText(formatStudentMetaText());
-        overviewPanel.refreshData(selectedMonthYear);
-        transactionPanel.refreshData(selectedMonthYear);
-        budgetPanel.refreshData(selectedMonthYear);
-        analyticsPanel.refreshData(selectedMonthYear);
-        trashPanel.refreshData();
+        for (RefreshableView dashboardView : dashboardViews) {
+            dashboardView.refreshData(selectedMonthYear);
+        }
     }
 
     private void handleUpdateAllowance() {

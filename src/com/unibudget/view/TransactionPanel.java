@@ -33,7 +33,7 @@ import javax.swing.table.DefaultTableModel;
  * Displays active transactions with keyword search, category/type filtering,
  * add/edit dialogs, and soft delete actions.
  */
-public class TransactionPanel extends JPanel {
+public class TransactionPanel extends JPanel implements RefreshableView {
 
     private static final String[] TABLE_COLUMNS = {
             "ID", "Date", "Title", "Category", "Type", "Method", "Amount", "Notes"
@@ -223,6 +223,7 @@ public class TransactionPanel extends JPanel {
         }
     }
 
+    @Override
     public void refreshData(String monthYear) {
         this.selectedMonthYear = monthYear;
         performSearch();

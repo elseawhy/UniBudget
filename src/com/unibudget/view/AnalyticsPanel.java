@@ -31,7 +31,7 @@ import org.jfree.data.general.DefaultPieDataset;
  * Interactive data visualization dashboard powered by JFreeChart,
  * paired with one-click OpenPDF monthly report export.
  */
-public class AnalyticsPanel extends JPanel {
+public class AnalyticsPanel extends JPanel implements RefreshableView {
 
     private final User currentUser;
     private final TransactionController transactionController;
@@ -89,6 +89,7 @@ public class AnalyticsPanel extends JPanel {
         add(chartsContainer, BorderLayout.CENTER);
     }
 
+    @Override
     public void refreshData(String monthYear) {
         chartsContainer.removeAll();
         try {

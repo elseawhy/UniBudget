@@ -25,7 +25,7 @@ import javax.swing.table.DefaultTableModel;
 /**
  * Recycle Bin panel displaying soft-deleted transactions and budgets with one-click Restore.
  */
-public class TrashPanel extends JPanel {
+public class TrashPanel extends JPanel implements RefreshableView {
 
     private static final DateTimeFormatter TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -50,7 +50,7 @@ public class TrashPanel extends JPanel {
         this.budgetController = budgetController;
         this.onDataChanged = onDataChanged;
         initializeUserInterface();
-        refreshData();
+        refreshData(null);
     }
 
     private void initializeUserInterface() {
@@ -155,7 +155,8 @@ public class TrashPanel extends JPanel {
         return card;
     }
 
-    public void refreshData() {
+    @Override
+    public void refreshData(String monthYear) {
         try {
             List<Transaction> deletedTransactions = transactionController.getDeletedTransactions(currentUser.getUserId());
             deletedTransactionsModel.setRowCount(0);
