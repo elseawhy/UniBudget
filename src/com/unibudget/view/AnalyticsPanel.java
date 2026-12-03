@@ -4,6 +4,7 @@ import com.unibudget.controller.BudgetController;
 import com.unibudget.controller.TransactionController;
 import com.unibudget.model.Budget;
 import com.unibudget.model.User;
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -24,6 +25,7 @@ import org.jfree.chart.plot.CategoryPlot;
 import org.jfree.chart.plot.PiePlot;
 import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.renderer.category.BarRenderer;
+import org.jfree.chart.renderer.category.LineAndShapeRenderer;
 import org.jfree.data.category.DefaultCategoryDataset;
 import org.jfree.data.general.DefaultPieDataset;
 
@@ -82,7 +84,7 @@ public class AnalyticsPanel extends JPanel implements RefreshableView {
         headerCard.add(titleStack, BorderLayout.WEST);
         headerCard.add(buttonPanel, BorderLayout.EAST);
 
-        chartsContainer = new JPanel(new GridLayout(1, 2, 14, 0));
+        chartsContainer = new JPanel(new GridLayout(2, 1, 0, 14));
         chartsContainer.setOpaque(false);
 
         add(headerCard, BorderLayout.NORTH);
@@ -97,6 +99,11 @@ public class AnalyticsPanel extends JPanel implements RefreshableView {
                     currentUser.getUserId(), monthYear);
             List<Budget> activeBudgets = budgetController.getActiveBudgetsForMonth(
                     currentUser.getUserId(), monthYear);
+            Map<String, Double> dailyExpenseTotals = transactionController.getDailyExpenseTotalsForMonth(
+                    currentUser.getUserId(), monthYear);
+
+            JPanel topChartsRow = new JPanel(new GridLayout(1, 2, 14, 0));
+            topChartsRow.setOpaque(false);
 
             JPanel pieCard = ThemePalette.createCardPanel(10);
             pieCard.setLayout(new BorderLayout());
@@ -106,8 +113,15 @@ public class AnalyticsPanel extends JPanel implements RefreshableView {
             barCard.setLayout(new BorderLayout());
             barCard.add(createBudgetComparisonBarChartPanel(activeBudgets, monthYear), BorderLayout.CENTER);
 
-            chartsContainer.add(pieCard);
-            chartsContainer.add(barCard);
+            topChartsRow.add(pieCard);
+            topChartsRow.add(barCard);
+
+            JPanel trendCard = ThemePalette.createCardPanel(10);
+            trendCard.setLayout(new BorderLayout());
+            trendCard.add(createDailyTrendLineChartPanel(dailyExpenseTotals, monthYear), BorderLayout.CENTER);
+
+            chartsContainer.add(topChartsRow);
+            chartsContainer.add(trendCard);
         } catch (SQLException exception) {
             JOptionPane.showMessageDialog(
                     this,
@@ -183,6 +197,39 @@ public class AnalyticsPanel extends JPanel implements RefreshableView {
         barRenderer.setItemMargin(0.15);
 
         ChartPanel chartPanel = new ChartPanel(barChart);
+        chartPanel.setMouseWheelEnabled(true);
+        return chartPanel;
+    }
+
+    private ChartPanel createDailyTrendLineChartPanel(Map<String, Double> dailyTotals, String monthYear) {
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        for (Map.Entry<String, Double> entry : dailyTotals.entrySet()) {
+            dataset.addValue(entry.getValue(), "Daily Expense (RM)", entry.getKey());
+        }
+
+        JFreeChart lineChart = ChartFactory.createLineChart(
+                "Daily Spending Trend (" + monthYear + ")",
+                "Date",
+                "Amount (RM)",
+                dataset,
+                PlotOrientation.VERTICAL,
+                false,
+                true,
+                false);
+        lineChart.setBackgroundPaint(Color.WHITE);
+        lineChart.getTitle().setFont(new Font("SansSerif", Font.BOLD, 14));
+
+        CategoryPlot categoryPlot = lineChart.getCategoryPlot();
+        categoryPlot.setBackgroundPaint(Color.WHITE);
+        categoryPlot.setRangeGridlinePaint(ThemePalette.BORDER);
+        categoryPlot.setOutlineVisible(false);
+
+        LineAndShapeRenderer lineRenderer = (LineAndShapeRenderer) categoryPlot.getRenderer();
+        lineRenderer.setSeriesPaint(0, ThemePalette.ACCENT);
+        lineRenderer.setSeriesStroke(0, new BasicStroke(2.5f));
+        lineRenderer.setDefaultShapesVisible(true);
+
+        ChartPanel chartPanel = new ChartPanel(lineChart);
         chartPanel.setMouseWheelEnabled(true);
         return chartPanel;
     }
