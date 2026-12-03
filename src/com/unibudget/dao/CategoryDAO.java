@@ -28,6 +28,23 @@ public class CategoryDAO {
         return executeListQuery(query, categoryType);
     }
 
+    public List<Category> findDeleted() throws SQLException {
+        String query = "SELECT CategoryID, CategoryName, CategoryType, Description, CreationTime, DeletionTime "
+                + "FROM `CATEGORY` WHERE DeletionTime IS NOT NULL ORDER BY DeletionTime DESC, CategoryName ASC";
+        return executeListQuery(query, null);
+    }
+
+    public boolean existsByName(String categoryName) throws SQLException {
+        String query = "SELECT 1 FROM `CATEGORY` WHERE LOWER(CategoryName) = LOWER(?)";
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, categoryName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+
     public Category create(Category category) throws SQLException {
         String query = "INSERT INTO `CATEGORY` (CategoryName, CategoryType, Description) VALUES (?, ?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
@@ -48,6 +65,15 @@ public class CategoryDAO {
 
     public boolean softDelete(int categoryId) throws SQLException {
         String query = "UPDATE `CATEGORY` SET DeletionTime = NOW() WHERE CategoryID = ? AND DeletionTime IS NULL";
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, categoryId);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean restore(int categoryId) throws SQLException {
+        String query = "UPDATE `CATEGORY` SET DeletionTime = NULL WHERE CategoryID = ? AND DeletionTime IS NOT NULL";
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setInt(1, categoryId);
