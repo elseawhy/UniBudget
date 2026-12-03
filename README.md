@@ -11,16 +11,17 @@ UniBudget is a Java Swing desktop application built with the **Model-View-Contro
 - **Smart Allowance Forecaster (Innovative & Calculation Module)**
   - Calculates **Daily Safe-to-Spend** allowance based on remaining balance and remaining days in the month.
   - Predicts an estimated **"Broke Date"** when current burn rate exceeds available funds, or projects **Month-End Savings** when on track.
-  - Computes a **Budget Health Score (0–100)** with status tiers (`Excellent`, `Healthy`, `Caution`, `At Risk`), category overspending alerts (`WARNING` at 80%+, `EXCEEDED` at 100%+), and actionable spending recommendations.
-- **Core CRUD & Search**
-  - View active transactions and category budgets in sortable tables.
-  - Search transactions by keyword (title, notes, category, payment method) and filter by category, type (`EXPENSE` / `INCOME`), and month.
-  - Add and update transactions, category limits, and monthly allowance.
+  - Computes a **Budget Health Score (0–100)** with status tiers (`Excellent`, `Healthy`, `Caution`, `At Risk`), top 3 spending categories breakdown, category overspending alerts (`WARNING` at 80%+, `EXCEEDED` at 100%+), and actionable spending recommendations.
+  - One-click **Auto-Suggest Budgets** generator allocates balanced student category budgets based on monthly allowance while reserving a 5% emergency buffer.
+- **Core CRUD, Search & Export**
+  - View active transactions and category budgets (with color-coded usage progress bars) in sortable tables.
+  - Search transactions by keyword (title, notes, category, payment method) and filter by category, type (`EXPENSE` / `INCOME`), payment method, and month.
+  - Add, edit, and soft-delete transactions, category budgets, and custom categories; export filtered transactions to **CSV**.
 - **Soft Delete & Recycle Bin**
-  - Deleting a transaction or budget archives it (`DeletionTime = NOW()`) instead of hard-deleting it from MariaDB; active records have `DeletionTime IS NULL`.
-  - Dedicated **Recycle Bin (Soft Delete)** tab lets users inspect and restore archived records with one click.
+  - Deleting a transaction, budget, or category archives it (`DeletionTime = NOW()`) instead of hard-deleting it from MariaDB; active records have `DeletionTime IS NULL`.
+  - Dedicated **Recycle Bin (Soft Delete)** tab lets users inspect and restore archived transactions, budgets, and categories with one click.
 - **Third-Party Library Integrations**
-  - **JFreeChart 1.5.5** — Interactive Category Expense Pie Chart and Budget Limit vs. Actual Spent Bar Chart.
+  - **JFreeChart 1.5.5** — Interactive Category Expense Pie Chart, Budget Limit vs. Actual Spent Bar Chart, and Daily Spending Trend Line Chart.
   - **OpenPDF 1.3.43** — One-click export of a formatted A4 Monthly Financial & Forecast PDF report.
   - **FlatLaf 3.5.4** — Modern desktop Look & Feel for Java Swing.
   - **MariaDB Connector/J 3.5.3** — JDBC driver for MariaDB/MySQL persistence.
@@ -45,9 +46,9 @@ src/com/unibudget/
 ├── Main.java                 # Application entry point & FlatLaf initialization
 ├── model/                    # Domain entities (BaseEntity, User, Category, Transaction, Budget, ForecastSummary)
 ├── dao/                      # JDBC data access layer (UserDAO, CategoryDAO, TransactionDAO, BudgetDAO)
-├── controller/               # Business logic & forecaster (AuthController, TransactionController, BudgetController, ForecastController)
-├── view/                     # Swing UI (RefreshableView, LoginFrame, DatabaseSetupDialog, MainDashboardFrame, OverviewPanel, TransactionPanel, BudgetPanel, AnalyticsPanel, TrashPanel)
-└── util/                     # DatabaseConfig, DatabaseConnection, DatabaseInitializer, ValidationException, PasswordHasher, CurrencyFormatter, PdfReportGenerator
+├── controller/               # Business logic & forecaster (AuthController, CategoryController, TransactionController, BudgetController, ForecastController)
+├── view/                     # Swing UI (RefreshableView, LoginFrame, DatabaseSetupDialog, CategoryDialog, MainDashboardFrame, OverviewPanel, TransactionPanel, BudgetPanel, AnalyticsPanel, TrashPanel)
+└── util/                     # DatabaseConfig, DatabaseConnection, DatabaseInitializer, ValidationException, PasswordHasher, CurrencyFormatter, CsvExporter, PdfReportGenerator
 ```
 
 ---
