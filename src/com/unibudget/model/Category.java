@@ -1,11 +1,9 @@
 package com.unibudget.model;
 
-import java.time.LocalDateTime;
-
 /**
  * Represents a spending or income category.
  */
-public class Category {
+public class Category extends BaseEntity {
 
     public static final String TYPE_EXPENSE = "EXPENSE";
     public static final String TYPE_INCOME = "INCOME";
@@ -14,8 +12,6 @@ public class Category {
     private String categoryName;
     private String categoryType;
     private String description;
-    private boolean deleted;
-    private LocalDateTime deletedAt;
 
     public Category() {
     }
@@ -25,6 +21,11 @@ public class Category {
         this.categoryName = categoryName;
         this.categoryType = categoryType;
         this.description = description;
+    }
+
+    @Override
+    public int getEntityId() {
+        return categoryId;
     }
 
     public int getCategoryId() {
@@ -57,22 +58,6 @@ public class Category {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public boolean isDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(boolean deleted) {
-        this.deleted = deleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
     }
 
     @Override

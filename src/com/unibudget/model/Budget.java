@@ -1,11 +1,9 @@
 package com.unibudget.model;
 
-import java.time.LocalDateTime;
-
 /**
  * Represents a monthly spending limit assigned to an expense category.
  */
-public class Budget {
+public class Budget extends BaseEntity {
 
     private int budgetId;
     private int userId;
@@ -14,10 +12,13 @@ public class Budget {
     private String monthYear;
     private double monthlyLimit;
     private double spentAmount;
-    private boolean deleted;
-    private LocalDateTime deletedAt;
 
     public Budget() {
+    }
+
+    @Override
+    public int getEntityId() {
+        return budgetId;
     }
 
     public int getBudgetId() {
@@ -96,21 +97,5 @@ public class Budget {
             return "WARNING";
         }
         return "ON TRACK";
-    }
-
-    public boolean isDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(boolean deleted) {
-        this.deleted = deleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
     }
 }

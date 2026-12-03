@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 /**
  * Represents a single financial transaction (expense or extra income).
  */
-public class Transaction {
+public class Transaction extends BaseEntity {
 
     private int transactionId;
     private int userId;
@@ -18,11 +18,14 @@ public class Transaction {
     private LocalDate transactionDate;
     private String paymentMethod;
     private String notes;
-    private boolean deleted;
-    private LocalDateTime deletedAt;
     private LocalDateTime createdAt;
 
     public Transaction() {
+    }
+
+    @Override
+    public int getEntityId() {
+        return transactionId;
     }
 
     public int getTransactionId() {
@@ -103,22 +106,6 @@ public class Transaction {
 
     public void setNotes(String notes) {
         this.notes = notes;
-    }
-
-    public boolean isDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(boolean deleted) {
-        this.deleted = deleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
     }
 
     public LocalDateTime getCreatedAt() {

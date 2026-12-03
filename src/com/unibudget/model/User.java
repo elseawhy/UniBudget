@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 /**
  * Represents a student user account in UniBudget.
  */
-public class User {
+public class User extends BaseEntity {
 
     private int userId;
     private String username;
@@ -13,8 +13,6 @@ public class User {
     private String fullName;
     private String studentId;
     private double monthlyAllowance;
-    private boolean deleted;
-    private LocalDateTime deletedAt;
     private LocalDateTime createdAt;
 
     public User() {
@@ -33,6 +31,11 @@ public class User {
         this.fullName = fullName;
         this.studentId = studentId;
         this.monthlyAllowance = monthlyAllowance;
+    }
+
+    @Override
+    public int getEntityId() {
+        return userId;
     }
 
     public int getUserId() {
@@ -81,22 +84,6 @@ public class User {
 
     public void setMonthlyAllowance(double monthlyAllowance) {
         this.monthlyAllowance = monthlyAllowance;
-    }
-
-    public boolean isDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(boolean deleted) {
-        this.deleted = deleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
     }
 
     public LocalDateTime getCreatedAt() {
