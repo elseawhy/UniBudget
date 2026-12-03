@@ -1,0 +1,18 @@
+# Compiled class output
+bin/
+*.class
+
+# Local database credentials (copy from config/database.properties.example)
+config/database.properties
+
+# Generated PDF reports
+*.pdf
+reports/
+
+# IDE and OS temporary files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+.settings/

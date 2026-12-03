@@ -1,0 +1,8 @@
+# UniBudget Database Configuration
+# Copy this file to config/database.properties and update with your local MariaDB/MySQL credentials.
+
+db.host=localhost
+db.port=3306
+db.name=unibudget_db
+db.username=root
+db.password=
