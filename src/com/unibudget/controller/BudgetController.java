@@ -4,6 +4,7 @@ import com.unibudget.dao.BudgetDAO;
 import com.unibudget.dao.CategoryDAO;
 import com.unibudget.model.Budget;
 import com.unibudget.model.Category;
+import com.unibudget.util.ValidationException;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -28,15 +29,16 @@ public class BudgetController {
         return budgetDAO.findActiveWithSpendingByUserAndMonth(userId, monthYear);
     }
 
-    public void saveBudget(int userId, int categoryId, String monthYear, double monthlyLimit) throws SQLException {
+    public void saveBudget(int userId, int categoryId, String monthYear, double monthlyLimit)
+            throws ValidationException, SQLException {
         if (categoryId <= 0) {
-            throw new IllegalArgumentException("Please select an expense category.");
+            throw new ValidationException("Please select an expense category.");
         }
         if (monthYear == null || !monthYear.matches("\\d{4}-\\d{2}")) {
-            throw new IllegalArgumentException("Month format must be YYYY-MM.");
+            throw new ValidationException("Month format must be YYYY-MM.");
         }
         if (monthlyLimit <= 0.0) {
-            throw new IllegalArgumentException("Monthly budget limit must be greater than RM 0.00.");
+            throw new ValidationException("Monthly budget limit must be greater than RM 0.00.");
         }
 
         Budget budget = new Budget();
@@ -47,9 +49,10 @@ public class BudgetController {
         budgetDAO.saveOrReactivate(budget);
     }
 
-    public boolean updateBudgetLimit(int budgetId, int userId, double newMonthlyLimit) throws SQLException {
+    public boolean updateBudgetLimit(int budgetId, int userId, double newMonthlyLimit)
+            throws ValidationException, SQLException {
         if (newMonthlyLimit <= 0.0) {
-            throw new IllegalArgumentException("Monthly budget limit must be greater than RM 0.00.");
+            throw new ValidationException("Monthly budget limit must be greater than RM 0.00.");
         }
         return budgetDAO.updateMonthlyLimit(budgetId, userId, newMonthlyLimit);
     }

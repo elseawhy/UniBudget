@@ -3,6 +3,7 @@ package com.unibudget.controller;
 import com.unibudget.dao.UserDAO;
 import com.unibudget.model.User;
 import com.unibudget.util.PasswordHasher;
+import com.unibudget.util.ValidationException;
 import java.sql.SQLException;
 
 /**
@@ -16,12 +17,12 @@ public class AuthController {
         this.userDAO = new UserDAO();
     }
 
-    public User login(String username, String plainTextPassword) throws SQLException {
+    public User login(String username, String plainTextPassword) throws ValidationException, SQLException {
         if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("Username is required.");
+            throw new ValidationException("Username is required.");
         }
         if (plainTextPassword == null || plainTextPassword.isBlank()) {
-            throw new IllegalArgumentException("Password is required.");
+            throw new ValidationException("Password is required.");
         }
 
         User user = userDAO.findActiveByUsername(username.trim());
@@ -36,28 +37,28 @@ public class AuthController {
             String plainTextPassword,
             String fullName,
             String studentId,
-            double monthlyAllowance) throws SQLException {
+            double monthlyAllowance) throws ValidationException, SQLException {
         String cleanUsername = username == null ? "" : username.trim();
         String cleanFullName = fullName == null ? "" : fullName.trim();
         String cleanStudentId = studentId == null ? "" : studentId.trim();
 
         if (cleanUsername.length() < 3) {
-            throw new IllegalArgumentException("Username must be at least 3 characters.");
+            throw new ValidationException("Username must be at least 3 characters.");
         }
         if (plainTextPassword == null || plainTextPassword.length() < 6) {
-            throw new IllegalArgumentException("Password must be at least 6 characters.");
+            throw new ValidationException("Password must be at least 6 characters.");
         }
         if (cleanFullName.isEmpty()) {
-            throw new IllegalArgumentException("Full name is required.");
+            throw new ValidationException("Full name is required.");
         }
         if (cleanStudentId.isEmpty()) {
-            throw new IllegalArgumentException("Student ID is required.");
+            throw new ValidationException("Student ID is required.");
         }
         if (monthlyAllowance < 0.0) {
-            throw new IllegalArgumentException("Monthly allowance cannot be negative.");
+            throw new ValidationException("Monthly allowance cannot be negative.");
         }
         if (userDAO.existsByUsername(cleanUsername)) {
-            throw new IllegalArgumentException("Username is already taken. Please choose another.");
+            throw new ValidationException("Username is already taken. Please choose another.");
         }
 
         User newUser = new User();
@@ -69,12 +70,13 @@ public class AuthController {
         return userDAO.create(newUser);
     }
 
-    public boolean updateMonthlyAllowance(User currentUser, double newAllowance) throws SQLException {
+    public boolean updateMonthlyAllowance(User currentUser, double newAllowance)
+            throws ValidationException, SQLException {
         if (currentUser == null) {
-            throw new IllegalArgumentException("No logged-in user.");
+            throw new ValidationException("No logged-in user.");
         }
         if (newAllowance < 0.0) {
-            throw new IllegalArgumentException("Monthly allowance cannot be negative.");
+            throw new ValidationException("Monthly allowance cannot be negative.");
         }
         boolean updated = userDAO.updateMonthlyAllowance(currentUser.getUserId(), newAllowance);
         if (updated) {

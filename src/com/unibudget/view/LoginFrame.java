@@ -2,6 +2,7 @@ package com.unibudget.view;
 
 import com.unibudget.controller.AuthController;
 import com.unibudget.model.User;
+import com.unibudget.util.ValidationException;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -216,7 +217,7 @@ public class LoginFrame extends JFrame {
             }
             dispose();
             onLoginSuccess.accept(authenticatedUser);
-        } catch (IllegalArgumentException exception) {
+        } catch (ValidationException exception) {
             JOptionPane.showMessageDialog(this, exception.getMessage(), "Validation Error", JOptionPane.WARNING_MESSAGE);
         } catch (SQLException exception) {
             JOptionPane.showMessageDialog(
@@ -254,7 +255,7 @@ public class LoginFrame extends JFrame {
                     JOptionPane.INFORMATION_MESSAGE);
             dispose();
             onLoginSuccess.accept(registeredUser);
-        } catch (IllegalArgumentException exception) {
+        } catch (ValidationException exception) {
             JOptionPane.showMessageDialog(this, exception.getMessage(), "Validation Error", JOptionPane.WARNING_MESSAGE);
         } catch (SQLException exception) {
             JOptionPane.showMessageDialog(

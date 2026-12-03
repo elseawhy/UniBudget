@@ -4,6 +4,7 @@ import com.unibudget.dao.CategoryDAO;
 import com.unibudget.dao.TransactionDAO;
 import com.unibudget.model.Category;
 import com.unibudget.model.Transaction;
+import com.unibudget.util.ValidationException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
@@ -34,14 +35,14 @@ public class TransactionController {
         return transactionDAO.searchActive(userId, monthYear, keyword, categoryId, categoryType);
     }
 
-    public Transaction addTransaction(Transaction transaction) throws SQLException {
+    public Transaction addTransaction(Transaction transaction) throws ValidationException, SQLException {
         validateTransaction(transaction);
         return transactionDAO.create(transaction);
     }
 
-    public boolean updateTransaction(Transaction transaction) throws SQLException {
+    public boolean updateTransaction(Transaction transaction) throws ValidationException, SQLException {
         if (transaction == null || transaction.getTransactionId() <= 0) {
-            throw new IllegalArgumentException("A valid transaction ID is required for update.");
+            throw new ValidationException("A valid transaction ID is required for update.");
         }
         validateTransaction(transaction);
         return transactionDAO.update(transaction);
@@ -63,21 +64,21 @@ public class TransactionController {
         return transactionDAO.getExpenseTotalsByCategory(userId, monthYear);
     }
 
-    private void validateTransaction(Transaction transaction) {
+    private void validateTransaction(Transaction transaction) throws ValidationException {
         if (transaction == null) {
-            throw new IllegalArgumentException("Transaction details are required.");
+            throw new ValidationException("Transaction details are required.");
         }
         if (transaction.getTitle() == null || transaction.getTitle().isBlank()) {
-            throw new IllegalArgumentException("Transaction title is required.");
+            throw new ValidationException("Transaction title is required.");
         }
         if (transaction.getCategoryId() <= 0) {
-            throw new IllegalArgumentException("Please select a valid category.");
+            throw new ValidationException("Please select a valid category.");
         }
         if (transaction.getAmount() <= 0.0) {
-            throw new IllegalArgumentException("Amount must be greater than RM 0.00.");
+            throw new ValidationException("Amount must be greater than RM 0.00.");
         }
         if (transaction.getTransactionDate() == null) {
-            throw new IllegalArgumentException("Transaction date is required.");
+            throw new ValidationException("Transaction date is required.");
         }
         if (transaction.getPaymentMethod() == null || transaction.getPaymentMethod().isBlank()) {
             transaction.setPaymentMethod("Cash");
