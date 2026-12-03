@@ -3,9 +3,7 @@ package com.unibudget.model;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Holds calculated monthly allowance metrics, burnout/broke-date forecast,
@@ -31,7 +29,6 @@ public class ForecastSummary {
     private String healthStatusLabel;
     private List<String> alerts = new ArrayList<>();
     private List<String> recommendations = new ArrayList<>();
-    private Map<String, Double> topExpenseCategories = new LinkedHashMap<>();
 
     public String getMonthYear() {
         return monthYear;
@@ -175,13 +172,5 @@ public class ForecastSummary {
 
     public void setRecommendations(List<String> recommendations) {
         this.recommendations = new ArrayList<>(recommendations);
-    }
-
-    public Map<String, Double> getTopExpenseCategories() {
-        return Collections.unmodifiableMap(topExpenseCategories);
-    }
-
-    public void setTopExpenseCategories(Map<String, Double> topExpenseCategories) {
-        this.topExpenseCategories = new LinkedHashMap<>(topExpenseCategories);
     }
 }

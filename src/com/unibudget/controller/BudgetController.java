@@ -6,9 +6,7 @@ import com.unibudget.model.Budget;
 import com.unibudget.model.Category;
 import com.unibudget.util.ValidationException;
 import java.sql.SQLException;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Coordinates validation and persistence for monthly category budgets.
@@ -69,40 +67,5 @@ public class BudgetController {
 
     public List<Budget> getDeletedBudgets(int userId) throws SQLException {
         return budgetDAO.findDeletedByUser(userId);
-    }
-
-    /**
-     * Generates recommended monthly category budgets based on a student's monthly allowance
-     * while reserving 5% as an emergency savings buffer.
-     */
-    public int autoSuggestBudgets(int userId, String monthYear, double monthlyAllowance)
-            throws ValidationException, SQLException {
-        if (monthlyAllowance <= 0.0) {
-            throw new ValidationException("Set a positive Monthly Allowance before auto-suggesting budgets.");
-        }
-
-        Map<String, Double> recommendedRatios = new LinkedHashMap<>();
-        recommendedRatios.put("Food & Dining", 0.35);
-        recommendedRatios.put("Hostel & Utilities", 0.25);
-        recommendedRatios.put("Transport", 0.10);
-        recommendedRatios.put("Study Materials", 0.10);
-        recommendedRatios.put("Entertainment", 0.05);
-        recommendedRatios.put("Personal Care", 0.05);
-        recommendedRatios.put("Subscriptions", 0.05);
-
-        List<Category> expenseCategories = categoryDAO.findActiveByType(Category.TYPE_EXPENSE);
-        int appliedCount = 0;
-
-        for (Category category : expenseCategories) {
-            Double ratio = recommendedRatios.get(category.getCategoryName());
-            if (ratio != null) {
-                double suggestedLimit = Math.round(monthlyAllowance * ratio * 100.0) / 100.0;
-                if (suggestedLimit > 0.0) {
-                    saveBudget(userId, category.getCategoryId(), monthYear, suggestedLimit);
-                    appliedCount++;
-                }
-            }
-        }
-        return appliedCount;
     }
 }

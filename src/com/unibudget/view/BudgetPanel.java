@@ -181,10 +181,6 @@ public class BudgetPanel extends JPanel implements RefreshableView {
         JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttonsPanel.setOpaque(false);
 
-        JButton autoSuggestButton = new JButton("Auto-Suggest Budgets");
-        autoSuggestButton.setFocusPainted(false);
-        autoSuggestButton.addActionListener(event -> handleAutoSuggestBudgets());
-
         JButton addBudgetButton = ThemePalette.createSuccessButton("+ Set Category Budget");
         addBudgetButton.addActionListener(event -> handleAddBudget());
 
@@ -194,7 +190,6 @@ public class BudgetPanel extends JPanel implements RefreshableView {
         JButton deleteBudgetButton = ThemePalette.createDangerButton("Soft Delete");
         deleteBudgetButton.addActionListener(event -> handleSoftDeleteSelected());
 
-        buttonsPanel.add(autoSuggestButton);
         buttonsPanel.add(addBudgetButton);
         buttonsPanel.add(editBudgetButton);
         buttonsPanel.add(deleteBudgetButton);
@@ -267,38 +262,6 @@ public class BudgetPanel extends JPanel implements RefreshableView {
             }
         }
         return null;
-    }
-
-    private void handleAutoSuggestBudgets() {
-        int confirmation = JOptionPane.showConfirmDialog(
-                this,
-                "Generate smart student category budgets for " + selectedMonthYear + "\n"
-                        + "based on your Monthly Allowance ("
-                        + CurrencyFormatter.formatRinggit(currentUser.getMonthlyAllowance()) + ")?\n"
-                        + "Reserves 5% as an emergency buffer.",
-                "Auto-Suggest Monthly Budgets",
-                JOptionPane.YES_NO_OPTION);
-
-        if (confirmation == JOptionPane.YES_OPTION) {
-            try {
-                int createdCount = budgetController.autoSuggestBudgets(
-                        currentUser.getUserId(),
-                        selectedMonthYear,
-                        currentUser.getMonthlyAllowance());
-                onDataChanged.run();
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Applied smart suggested budgets for " + createdCount + " categories.",
-                        "Auto-Suggest Complete",
-                        JOptionPane.INFORMATION_MESSAGE);
-            } catch (Exception exception) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Could not auto-suggest budgets:\n" + exception.getMessage(),
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE);
-            }
-        }
     }
 
     private void handleAddBudget() {
