@@ -132,7 +132,7 @@ public final class PdfReportGenerator {
                 labelFont,
                 bodyFont);
         String forecastOutcome = summary.getPredictedBrokeDate() != null
-                ? "Est. Broke Date: " + summary.getPredictedBrokeDate()
+                ? "Runs out: " + summary.getPredictedBrokeDate().format(DateTimeFormatter.ofPattern("d MMM yyyy"))
                 : "Proj. Savings: " + CurrencyFormatter.formatRinggit(summary.getProjectedEndOfMonthBalance());
         addKeyValueCell(summaryTable, "Allowance Forecast", forecastOutcome, labelFont, bodyFont);
 

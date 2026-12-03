@@ -1,14 +1,21 @@
 package com.unibudget.view;
 
 import com.unibudget.controller.ForecastController;
+import com.unibudget.controller.TransactionController;
+import com.unibudget.model.Category;
 import com.unibudget.model.ForecastSummary;
+import com.unibudget.model.Transaction;
 import com.unibudget.model.User;
 import com.unibudget.util.CurrencyFormatter;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.sql.SQLException;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -17,16 +24,24 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
+import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
 
 /**
  * Dashboard Overview panel showcasing KPI summary cards, Smart Allowance Forecaster,
- * Budget Health Score, and personalized student spending alerts/recommendations.
+ * concise budget insights, and recent monthly transactions.
  */
 public class OverviewPanel extends JPanel implements RefreshableView {
 
+    private static final DateTimeFormatter DISPLAY_DATE_FORMATTER = DateTimeFormatter.ofPattern("d MMM yyyy");
+    private static final int MAX_RECENT_TRANSACTIONS = 10;
+
     private final User currentUser;
     private final ForecastController forecastController;
+    private final TransactionController transactionController;
 
     private JLabel availableFundsValueLabel;
     private JLabel availableFundsDetailLabel;
@@ -43,14 +58,22 @@ public class OverviewPanel extends JPanel implements RefreshableView {
     private JProgressBar healthScoreProgressBar;
     private JLabel healthStatusBadgeLabel;
     private JLabel burnRateComparisonLabel;
-    private JTextArea alertsTextArea;
-    private JTextArea recommendationsTextArea;
+    private JTextArea insightsTextArea;
+
+    private JLabel recentTransactionsSubtitleLabel;
+    private DefaultTableModel recentTransactionsModel;
+    private JTable recentTransactionsTable;
 
     private ForecastSummary latestForecastSummary;
 
-    public OverviewPanel(User currentUser, ForecastController forecastController, String initialMonthYear) {
+    public OverviewPanel(
+            User currentUser,
+            ForecastController forecastController,
+            TransactionController transactionController,
+            String initialMonthYear) {
         this.currentUser = currentUser;
         this.forecastController = forecastController;
+        this.transactionController = transactionController;
         initializeUserInterface();
         refreshData(initialMonthYear);
     }
@@ -61,7 +84,7 @@ public class OverviewPanel extends JPanel implements RefreshableView {
         setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
 
         add(createKpiCardsRow(), BorderLayout.NORTH);
-        add(createForecastAndInsightsSection(), BorderLayout.CENTER);
+        add(createMainContentGrid(), BorderLayout.CENTER);
     }
 
     private JPanel createKpiCardsRow() {
@@ -127,38 +150,42 @@ public class OverviewPanel extends JPanel implements RefreshableView {
         return card;
     }
 
-    private JPanel createForecastAndInsightsSection() {
+    private JPanel createMainContentGrid() {
         JPanel mainGrid = new JPanel(new GridLayout(1, 2, 14, 0));
         mainGrid.setOpaque(false);
 
         mainGrid.add(createForecasterCard());
-        mainGrid.add(createAlertsAndRecommendationsCard());
+        mainGrid.add(createRecentTransactionsCard());
         return mainGrid;
     }
 
     private JPanel createForecasterCard() {
         JPanel card = ThemePalette.createCardPanel(18);
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setLayout(new BorderLayout(0, 14));
+
+        JPanel topMetricsPanel = new JPanel();
+        topMetricsPanel.setOpaque(false);
+        topMetricsPanel.setLayout(new BoxLayout(topMetricsPanel, BoxLayout.Y_AXIS));
 
         JLabel sectionTitle = new JLabel("Smart Allowance Forecaster");
         sectionTitle.setFont(ThemePalette.SECTION_FONT);
         sectionTitle.setForeground(ThemePalette.TEXT_PRIMARY);
         sectionTitle.setAlignmentX(LEFT_ALIGNMENT);
 
-        JLabel subtitle = new JLabel("Predicts your allowance runway and scores your monthly budget health.");
+        JLabel subtitle = new JLabel("Estimates how long your monthly allowance will last and scores your budget health.");
         subtitle.setFont(ThemePalette.BODY_FONT);
         subtitle.setForeground(ThemePalette.TEXT_MUTED);
         subtitle.setAlignmentX(LEFT_ALIGNMENT);
 
-        forecastBannerPanel = new JPanel(new BorderLayout(0, 4));
+        forecastBannerPanel = new JPanel(new BorderLayout(0, 6));
         forecastBannerPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(ThemePalette.BORDER, 1, true),
                 BorderFactory.createEmptyBorder(14, 14, 14, 14)));
         forecastBannerPanel.setAlignmentX(LEFT_ALIGNMENT);
-        forecastBannerPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 95));
+        forecastBannerPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
 
         forecastHeadlineLabel = new JLabel("Calculating forecast...");
-        forecastHeadlineLabel.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 16));
+        forecastHeadlineLabel.setFont(new Font("SansSerif", Font.BOLD, 15));
 
         forecastDetailsLabel = new JLabel("");
         forecastDetailsLabel.setFont(ThemePalette.BODY_FONT);
@@ -173,11 +200,11 @@ public class OverviewPanel extends JPanel implements RefreshableView {
 
         healthScoreProgressBar = new JProgressBar(0, 100);
         healthScoreProgressBar.setStringPainted(true);
-        healthScoreProgressBar.setPreferredSize(new Dimension(300, 28));
-        healthScoreProgressBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        healthScoreProgressBar.setPreferredSize(new Dimension(300, 26));
+        healthScoreProgressBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
         healthScoreProgressBar.setAlignmentX(LEFT_ALIGNMENT);
 
-        healthStatusBadgeLabel = new JLabel("Status: -");
+        healthStatusBadgeLabel = new JLabel("Financial Health Status: -");
         healthStatusBadgeLabel.setFont(ThemePalette.BOLD_BODY_FONT);
         healthStatusBadgeLabel.setAlignmentX(LEFT_ALIGNMENT);
 
@@ -186,63 +213,110 @@ public class OverviewPanel extends JPanel implements RefreshableView {
         burnRateComparisonLabel.setForeground(ThemePalette.TEXT_MUTED);
         burnRateComparisonLabel.setAlignmentX(LEFT_ALIGNMENT);
 
-        card.add(sectionTitle);
-        card.add(Box.createVerticalStrut(4));
-        card.add(subtitle);
-        card.add(Box.createVerticalStrut(14));
-        card.add(forecastBannerPanel);
-        card.add(Box.createVerticalStrut(18));
-        card.add(healthHeading);
-        card.add(Box.createVerticalStrut(6));
-        card.add(healthScoreProgressBar);
-        card.add(Box.createVerticalStrut(8));
-        card.add(healthStatusBadgeLabel);
-        card.add(Box.createVerticalStrut(12));
-        card.add(burnRateComparisonLabel);
-        card.add(Box.createVerticalGlue());
+        topMetricsPanel.add(sectionTitle);
+        topMetricsPanel.add(Box.createVerticalStrut(4));
+        topMetricsPanel.add(subtitle);
+        topMetricsPanel.add(Box.createVerticalStrut(12));
+        topMetricsPanel.add(forecastBannerPanel);
+        topMetricsPanel.add(Box.createVerticalStrut(14));
+        topMetricsPanel.add(healthHeading);
+        topMetricsPanel.add(Box.createVerticalStrut(6));
+        topMetricsPanel.add(healthScoreProgressBar);
+        topMetricsPanel.add(Box.createVerticalStrut(8));
+        topMetricsPanel.add(healthStatusBadgeLabel);
+        topMetricsPanel.add(Box.createVerticalStrut(6));
+        topMetricsPanel.add(burnRateComparisonLabel);
 
+        JPanel insightsSection = new JPanel(new BorderLayout(0, 6));
+        insightsSection.setOpaque(false);
+
+        JLabel insightsHeading = new JLabel("Budget Insights & Advice");
+        insightsHeading.setFont(ThemePalette.BOLD_BODY_FONT);
+        insightsHeading.setForeground(ThemePalette.PRIMARY);
+
+        insightsTextArea = new JTextArea();
+        insightsTextArea.setEditable(false);
+        insightsTextArea.setLineWrap(true);
+        insightsTextArea.setWrapStyleWord(true);
+        insightsTextArea.setFont(ThemePalette.BODY_FONT);
+        insightsTextArea.setBackground(ThemePalette.PRIMARY_LIGHT);
+        insightsTextArea.setForeground(ThemePalette.TEXT_PRIMARY);
+        insightsTextArea.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+
+        JScrollPane insightsScrollPane = new JScrollPane(insightsTextArea);
+        insightsScrollPane.setBorder(BorderFactory.createLineBorder(ThemePalette.BORDER, 1, true));
+
+        insightsSection.add(insightsHeading, BorderLayout.NORTH);
+        insightsSection.add(insightsScrollPane, BorderLayout.CENTER);
+
+        card.add(topMetricsPanel, BorderLayout.NORTH);
+        card.add(insightsSection, BorderLayout.CENTER);
         return card;
     }
 
-    private JPanel createAlertsAndRecommendationsCard() {
+    private JPanel createRecentTransactionsCard() {
         JPanel card = ThemePalette.createCardPanel(18);
-        card.setLayout(new GridLayout(2, 1, 0, 12));
+        card.setLayout(new BorderLayout(0, 12));
 
-        JPanel alertsSection = new JPanel(new BorderLayout(0, 6));
-        alertsSection.setOpaque(false);
-        JLabel alertsTitle = new JLabel("Overspending & Runway Alerts");
-        alertsTitle.setFont(ThemePalette.SECTION_FONT);
-        alertsTitle.setForeground(ThemePalette.DANGER);
+        JPanel headerPanel = new JPanel(new BorderLayout(0, 4));
+        headerPanel.setOpaque(false);
 
-        alertsTextArea = createReadOnlyTextArea(ThemePalette.DANGER_LIGHT);
-        alertsSection.add(alertsTitle, BorderLayout.NORTH);
-        alertsSection.add(new JScrollPane(alertsTextArea), BorderLayout.CENTER);
+        JLabel sectionTitle = new JLabel("Recent Transactions");
+        sectionTitle.setFont(ThemePalette.SECTION_FONT);
+        sectionTitle.setForeground(ThemePalette.TEXT_PRIMARY);
 
-        JPanel recommendationsSection = new JPanel(new BorderLayout(0, 6));
-        recommendationsSection.setOpaque(false);
-        JLabel recommendationsTitle = new JLabel("Smart Student Recommendations");
-        recommendationsTitle.setFont(ThemePalette.SECTION_FONT);
-        recommendationsTitle.setForeground(ThemePalette.PRIMARY);
+        recentTransactionsSubtitleLabel = new JLabel("Latest activity for this month");
+        recentTransactionsSubtitleLabel.setFont(ThemePalette.BODY_FONT);
+        recentTransactionsSubtitleLabel.setForeground(ThemePalette.TEXT_MUTED);
 
-        recommendationsTextArea = createReadOnlyTextArea(ThemePalette.PRIMARY_LIGHT);
-        recommendationsSection.add(recommendationsTitle, BorderLayout.NORTH);
-        recommendationsSection.add(new JScrollPane(recommendationsTextArea), BorderLayout.CENTER);
+        headerPanel.add(sectionTitle, BorderLayout.NORTH);
+        headerPanel.add(recentTransactionsSubtitleLabel, BorderLayout.SOUTH);
 
-        card.add(alertsSection);
-        card.add(recommendationsSection);
+        recentTransactionsModel = new DefaultTableModel(
+                new String[]{"Date", "Title", "Category", "Amount"}, 0) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
+        };
+
+        recentTransactionsTable = new JTable(recentTransactionsModel);
+        recentTransactionsTable.setRowHeight(28);
+        recentTransactionsTable.setFont(ThemePalette.BODY_FONT);
+        recentTransactionsTable.getTableHeader().setFont(ThemePalette.BOLD_BODY_FONT);
+        recentTransactionsTable.setFocusable(false);
+        recentTransactionsTable.setRowSelectionAllowed(false);
+
+        recentTransactionsTable.getColumnModel().getColumn(0).setPreferredWidth(90);
+        recentTransactionsTable.getColumnModel().getColumn(1).setPreferredWidth(185);
+        recentTransactionsTable.getColumnModel().getColumn(2).setPreferredWidth(120);
+        recentTransactionsTable.getColumnModel().getColumn(3).setPreferredWidth(100);
+
+        recentTransactionsTable.getColumnModel().getColumn(3).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int rowIndex,
+                    int columnIndex) {
+                Component component = super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, rowIndex, columnIndex);
+                setHorizontalAlignment(SwingConstants.RIGHT);
+                String amountText = value == null ? "" : value.toString();
+                if (amountText.startsWith("+")) {
+                    setForeground(ThemePalette.SUCCESS);
+                } else {
+                    setForeground(ThemePalette.DANGER);
+                }
+                return component;
+            }
+        });
+
+        card.add(headerPanel, BorderLayout.NORTH);
+        card.add(new JScrollPane(recentTransactionsTable), BorderLayout.CENTER);
         return card;
-    }
-
-    private JTextArea createReadOnlyTextArea(Color backgroundColor) {
-        JTextArea textArea = new JTextArea();
-        textArea.setEditable(false);
-        textArea.setLineWrap(true);
-        textArea.setWrapStyleWord(true);
-        textArea.setFont(ThemePalette.BODY_FONT);
-        textArea.setBackground(backgroundColor);
-        textArea.setForeground(ThemePalette.TEXT_PRIMARY);
-        textArea.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        return textArea;
     }
 
     @Override
@@ -250,10 +324,14 @@ public class OverviewPanel extends JPanel implements RefreshableView {
         try {
             latestForecastSummary = forecastController.generateMonthlyForecast(currentUser, monthYear);
             renderSummary(latestForecastSummary);
+
+            List<Transaction> activeTransactions = transactionController.searchActiveTransactions(
+                    currentUser.getUserId(), monthYear, null, null, null);
+            renderRecentTransactions(activeTransactions, monthYear);
         } catch (SQLException exception) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Error calculating allowance forecast:\n" + exception.getMessage(),
+                    "Error loading overview data:\n" + exception.getMessage(),
                     "Database Error",
                     JOptionPane.ERROR_MESSAGE);
         }
@@ -278,10 +356,19 @@ public class OverviewPanel extends JPanel implements RefreshableView {
         dailySafeValueLabel.setText(CurrencyFormatter.formatRinggit(summary.getDailySafeToSpend()));
         dailySafeDetailLabel.setText("Recommended max spend per day");
 
-        if (summary.getPredictedBrokeDate() != null) {
+        if (summary.getRemainingBalance() <= 0.0) {
             forecastBannerPanel.setBackground(ThemePalette.DANGER_LIGHT);
             forecastHeadlineLabel.setForeground(ThemePalette.DANGER);
-            forecastHeadlineLabel.setText("Projected Broke Date: " + summary.getPredictedBrokeDate());
+            forecastHeadlineLabel.setText("Monthly allowance has been depleted");
+            forecastDetailsLabel.setText(
+                    "Total spending (" + CurrencyFormatter.formatRinggit(summary.getTotalExpenses())
+                            + ") has exceeded your available funds.");
+        } else if (summary.getPredictedBrokeDate() != null) {
+            forecastBannerPanel.setBackground(ThemePalette.DANGER_LIGHT);
+            forecastHeadlineLabel.setForeground(ThemePalette.DANGER);
+            forecastHeadlineLabel.setText(
+                    "Allowance estimated to run out on "
+                            + summary.getPredictedBrokeDate().format(DISPLAY_DATE_FORMATTER));
             forecastDetailsLabel.setText(
                     "Projected monthly spend (" + CurrencyFormatter.formatRinggit(summary.getProjectedMonthlySpend())
                             + ") exceeds available funds by "
@@ -290,7 +377,7 @@ public class OverviewPanel extends JPanel implements RefreshableView {
             forecastBannerPanel.setBackground(ThemePalette.SUCCESS_LIGHT);
             forecastHeadlineLabel.setForeground(ThemePalette.SUCCESS);
             forecastHeadlineLabel.setText(
-                    "Projected Month-End Savings: " + CurrencyFormatter.formatRinggit(summary.getProjectedEndOfMonthBalance()));
+                    "Projected month-end savings: " + CurrencyFormatter.formatRinggit(summary.getProjectedEndOfMonthBalance()));
             forecastDetailsLabel.setText(
                     "Projected monthly spend (" + CurrencyFormatter.formatRinggit(summary.getProjectedMonthlySpend())
                             + ") stays comfortably within your available funds.");
@@ -312,22 +399,37 @@ public class OverviewPanel extends JPanel implements RefreshableView {
         healthStatusBadgeLabel.setText("Financial Health Status: " + summary.getHealthStatusLabel());
 
         burnRateComparisonLabel.setText(
-                "Current Burn Rate: " + CurrencyFormatter.formatRinggit(summary.getAverageDailySpend())
-                        + "/day  vs.  Safe Cap: " + CurrencyFormatter.formatRinggit(summary.getDailySafeToSpend()) + "/day");
+                "Current Daily Spend: " + CurrencyFormatter.formatRinggit(summary.getAverageDailySpend())
+                        + "/day   |   Safe Daily Cap: " + CurrencyFormatter.formatRinggit(summary.getDailySafeToSpend()) + "/day");
 
-        StringBuilder alertsBuilder = new StringBuilder();
+        StringBuilder insightsBuilder = new StringBuilder();
         for (String alert : summary.getAlerts()) {
-            alertsBuilder.append("• ").append(alert).append("\n\n");
+            insightsBuilder.append("• [Warning] ").append(alert).append("\n\n");
         }
-        alertsTextArea.setText(alertsBuilder.toString().trim());
-        alertsTextArea.setCaretPosition(0);
-
-        StringBuilder recommendationsBuilder = new StringBuilder();
         for (String recommendation : summary.getRecommendations()) {
-            recommendationsBuilder.append("• ").append(recommendation).append("\n\n");
+            insightsBuilder.append("• ").append(recommendation).append("\n\n");
         }
-        recommendationsTextArea.setText(recommendationsBuilder.toString().trim());
-        recommendationsTextArea.setCaretPosition(0);
+        insightsTextArea.setText(insightsBuilder.toString().trim());
+        insightsTextArea.setCaretPosition(0);
+    }
+
+    private void renderRecentTransactions(List<Transaction> activeTransactions, String monthYear) {
+        recentTransactionsModel.setRowCount(0);
+        int visibleCount = Math.min(MAX_RECENT_TRANSACTIONS, activeTransactions.size());
+        recentTransactionsSubtitleLabel.setText(
+                "Showing " + visibleCount + " of " + activeTransactions.size() + " transaction(s) in " + monthYear);
+
+        for (int index = 0; index < visibleCount; index++) {
+            Transaction transaction = activeTransactions.get(index);
+            boolean isIncome = Category.TYPE_INCOME.equals(transaction.getCategoryType());
+            String formattedAmount = (isIncome ? "+ " : "- ") + CurrencyFormatter.formatRinggit(transaction.getAmount());
+            recentTransactionsModel.addRow(new Object[]{
+                    transaction.getTransactionDate() != null ? transaction.getTransactionDate().toString() : "",
+                    transaction.getTitle(),
+                    transaction.getCategoryName(),
+                    formattedAmount
+            });
+        }
     }
 
     public ForecastSummary getLatestForecastSummary() {

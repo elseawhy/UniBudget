@@ -10,7 +10,7 @@ UniBudget is a Java Swing desktop application built with the **Model-View-Contro
 
 - **Smart Allowance Forecaster (Innovative & Calculation Module)**
   - Calculates **Daily Safe-to-Spend** allowance based on remaining balance and remaining days in the month.
-  - Predicts an estimated **"Broke Date"** when current burn rate exceeds available funds, or projects **Month-End Savings** when on track.
+  - Predicts the **estimated date your allowance will run out** when current spending pace exceeds available funds, or projects **Month-End Savings** when on track.
   - Computes a **Budget Health Score (0–100)** with status tiers (`Excellent`, `Healthy`, `Caution`, `At Risk`), category overspending alerts (`WARNING` at 80%+, `EXCEEDED` at 100%+), and actionable spending recommendations.
 - **Core CRUD & Search**
   - View active transactions and category budgets (with color-coded usage progress bars) in sortable tables.

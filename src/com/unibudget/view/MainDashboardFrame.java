@@ -69,7 +69,8 @@ public class MainDashboardFrame extends JFrame {
         String initialMonthYear = YearMonth.now().toString();
         add(createTopNavigationBar(initialMonthYear), BorderLayout.NORTH);
 
-        OverviewPanel overviewPanel = new OverviewPanel(currentUser, forecastController, initialMonthYear);
+        OverviewPanel overviewPanel = new OverviewPanel(
+                currentUser, forecastController, transactionController, initialMonthYear);
         TransactionPanel transactionPanel = new TransactionPanel(
                 currentUser, transactionController, initialMonthYear, this::refreshAllTabs);
         BudgetPanel budgetPanel = new BudgetPanel(

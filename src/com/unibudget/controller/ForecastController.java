@@ -82,7 +82,7 @@ public class ForecastController {
                 activeBudgets);
         String healthStatusLabel = resolveHealthStatusLabel(budgetHealthScore);
 
-        List<String> alerts = buildAlerts(predictedBrokeDate, remainingBalance, activeBudgets);
+        List<String> alerts = buildCategoryAlerts(remainingBalance, activeBudgets);
         List<String> recommendations = buildRecommendations(
                 dailySafeToSpend,
                 averageDailySpend,
@@ -177,17 +177,13 @@ public class ForecastController {
         return "At Risk";
     }
 
-    private List<String> buildAlerts(
-            LocalDate predictedBrokeDate,
+    private List<String> buildCategoryAlerts(
             double remainingBalance,
             List<Budget> activeBudgets) {
         List<String> alerts = new ArrayList<>();
 
         if (remainingBalance <= 0.0) {
             alerts.add("Your monthly allowance has been completely depleted.");
-        } else if (predictedBrokeDate != null) {
-            alerts.add("At your current spending pace, your allowance is projected to run out on "
-                    + predictedBrokeDate + ".");
         }
 
         for (Budget budget : activeBudgets) {
@@ -198,10 +194,6 @@ public class ForecastController {
                 alerts.add("Category '" + budget.getCategoryName() + "' is approaching its limit ("
                         + CurrencyFormatter.formatPercentage(budget.getUsagePercentage()) + " used).");
             }
-        }
-
-        if (alerts.isEmpty()) {
-            alerts.add("No overspending alerts detected for this month.");
         }
         return alerts;
     }
