@@ -11,6 +11,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -110,7 +111,21 @@ public class ForecastController {
         summary.setHealthStatusLabel(healthStatusLabel);
         summary.setAlerts(alerts);
         summary.setRecommendations(recommendations);
+        summary.setTopExpenseCategories(extractTopCategories(categoryTotals, 3));
         return summary;
+    }
+
+    private Map<String, Double> extractTopCategories(Map<String, Double> categoryTotals, int maxCount) {
+        Map<String, Double> topCategories = new LinkedHashMap<>();
+        int added = 0;
+        for (Map.Entry<String, Double> entry : categoryTotals.entrySet()) {
+            if (added >= maxCount) {
+                break;
+            }
+            topCategories.put(entry.getKey(), entry.getValue());
+            added++;
+        }
+        return topCategories;
     }
 
     private LocalDate calculatePredictedBrokeDate(

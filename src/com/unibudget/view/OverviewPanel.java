@@ -9,6 +9,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.sql.SQLException;
+import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -43,6 +44,7 @@ public class OverviewPanel extends JPanel implements RefreshableView {
     private JProgressBar healthScoreProgressBar;
     private JLabel healthStatusBadgeLabel;
     private JLabel burnRateComparisonLabel;
+    private JTextArea topCategoriesTextArea;
     private JTextArea alertsTextArea;
     private JTextArea recommendationsTextArea;
 
@@ -186,6 +188,15 @@ public class OverviewPanel extends JPanel implements RefreshableView {
         burnRateComparisonLabel.setForeground(ThemePalette.TEXT_MUTED);
         burnRateComparisonLabel.setAlignmentX(LEFT_ALIGNMENT);
 
+        JLabel topCategoriesHeading = new JLabel("Top Spending Categories");
+        topCategoriesHeading.setFont(ThemePalette.BOLD_BODY_FONT);
+        topCategoriesHeading.setForeground(ThemePalette.TEXT_PRIMARY);
+        topCategoriesHeading.setAlignmentX(LEFT_ALIGNMENT);
+
+        topCategoriesTextArea = createReadOnlyTextArea(ThemePalette.BACKGROUND);
+        topCategoriesTextArea.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
+        topCategoriesTextArea.setAlignmentX(LEFT_ALIGNMENT);
+
         card.add(sectionTitle);
         card.add(Box.createVerticalStrut(4));
         card.add(subtitle);
@@ -197,8 +208,12 @@ public class OverviewPanel extends JPanel implements RefreshableView {
         card.add(healthScoreProgressBar);
         card.add(Box.createVerticalStrut(8));
         card.add(healthStatusBadgeLabel);
-        card.add(Box.createVerticalStrut(12));
+        card.add(Box.createVerticalStrut(10));
         card.add(burnRateComparisonLabel);
+        card.add(Box.createVerticalStrut(16));
+        card.add(topCategoriesHeading);
+        card.add(Box.createVerticalStrut(6));
+        card.add(topCategoriesTextArea);
         card.add(Box.createVerticalGlue());
 
         return card;
@@ -314,6 +329,25 @@ public class OverviewPanel extends JPanel implements RefreshableView {
         burnRateComparisonLabel.setText(
                 "Current Burn Rate: " + CurrencyFormatter.formatRinggit(summary.getAverageDailySpend())
                         + "/day  vs.  Safe Cap: " + CurrencyFormatter.formatRinggit(summary.getDailySafeToSpend()) + "/day");
+
+        StringBuilder topCategoriesBuilder = new StringBuilder();
+        if (summary.getTopExpenseCategories().isEmpty()) {
+            topCategoriesBuilder.append("No expenses recorded for this month yet.");
+        } else {
+            int rank = 1;
+            for (Map.Entry<String, Double> entry : summary.getTopExpenseCategories().entrySet()) {
+                double sharePercent = summary.getTotalExpenses() > 0.0
+                        ? (entry.getValue() / summary.getTotalExpenses()) * 100.0
+                        : 0.0;
+                topCategoriesBuilder.append(rank).append(". ")
+                        .append(entry.getKey()).append(" — ")
+                        .append(CurrencyFormatter.formatRinggit(entry.getValue()))
+                        .append(" (").append(CurrencyFormatter.formatPercentage(sharePercent)).append(")\n");
+                rank++;
+            }
+        }
+        topCategoriesTextArea.setText(topCategoriesBuilder.toString().trim());
+        topCategoriesTextArea.setCaretPosition(0);
 
         StringBuilder alertsBuilder = new StringBuilder();
         for (String alert : summary.getAlerts()) {
