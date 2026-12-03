@@ -75,5 +75,6 @@ Simply run the application—on first boot, **UniBudget opens a Database Connect
   ```
 - **Eclipse IDE:** Choose **File → Import → Existing Projects into Workspace** and select the `UniBudget` folder, then run `com.unibudget.Main`.
 
-### 3. Create Your Student Account
-On the Sign In window, switch to the **Register Account** tab to create a new student profile with your monthly allowance.
+### 3. Demo & Registration
+- **Pre-seeded Demo Account:** `demo` / `demo` *(auto-created on first launch with sample monthly budgets and transactions)*
+- **New Account:** Switch to the **Register Account** tab on the Sign In window to create your own profile.
