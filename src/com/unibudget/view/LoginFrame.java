@@ -36,8 +36,6 @@ public class LoginFrame extends JFrame {
 
     private JTextField registerUsernameField;
     private JPasswordField registerPasswordField;
-    private JTextField registerFullNameField;
-    private JTextField registerStudentIdField;
     private JTextField registerAllowanceField;
 
     public LoginFrame(AuthController authController, Consumer<User> onLoginSuccess) {
@@ -160,23 +158,19 @@ public class LoginFrame extends JFrame {
         constraints.fill = GridBagConstraints.HORIZONTAL;
         constraints.insets = new Insets(6, 6, 6, 6);
 
-        registerFullNameField = new JTextField(20);
-        registerStudentIdField = new JTextField(20);
         registerUsernameField = new JTextField(20);
         registerPasswordField = new JPasswordField(20);
         registerAllowanceField = new JTextField("1000.00", 20);
 
-        addFormRow(panel, constraints, 0, "Full Name:", registerFullNameField);
-        addFormRow(panel, constraints, 1, "Student ID:", registerStudentIdField);
-        addFormRow(panel, constraints, 2, "Username:", registerUsernameField);
-        addFormRow(panel, constraints, 3, "Password:", registerPasswordField);
-        addFormRow(panel, constraints, 4, "Monthly Allowance (RM):", registerAllowanceField);
+        addFormRow(panel, constraints, 0, "Username:", registerUsernameField);
+        addFormRow(panel, constraints, 1, "Password:", registerPasswordField);
+        addFormRow(panel, constraints, 2, "Monthly Allowance (RM):", registerAllowanceField);
 
-        JButton registerButton = ThemePalette.createSuccessButton("Create Student Account");
+        JButton registerButton = ThemePalette.createSuccessButton("Create Account");
         registerButton.addActionListener(event -> handleRegister());
 
         constraints.gridx = 0;
-        constraints.gridy = 5;
+        constraints.gridy = 3;
         constraints.gridwidth = 2;
         constraints.insets = new Insets(14, 6, 4, 6);
         panel.add(registerButton, constraints);
@@ -229,8 +223,6 @@ public class LoginFrame extends JFrame {
     }
 
     private void handleRegister() {
-        String fullName = registerFullNameField.getText();
-        String studentId = registerStudentIdField.getText();
         String username = registerUsernameField.getText();
         String password = new String(registerPasswordField.getPassword());
 
@@ -247,10 +239,10 @@ public class LoginFrame extends JFrame {
         }
 
         try {
-            User registeredUser = authController.register(username, password, fullName, studentId, monthlyAllowance);
+            User registeredUser = authController.register(username, password, monthlyAllowance);
             JOptionPane.showMessageDialog(
                     this,
-                    "Account created successfully! Welcome, " + registeredUser.getFullName() + ".",
+                    "Account created successfully! Welcome, " + registeredUser.getUsername() + ".",
                     "Registration Complete",
                     JOptionPane.INFORMATION_MESSAGE);
             dispose();

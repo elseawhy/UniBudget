@@ -93,7 +93,7 @@ public final class PdfReportGenerator {
         Paragraph titleParagraph = new Paragraph("UniBudget - Monthly Student Financial & Forecast Report", titleFont);
         String generatedTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
         Paragraph metaParagraph = new Paragraph(
-                "Student: " + user.getFullName() + " (" + user.getStudentId() + ")  |  Period: " + monthYear
+                "User: " + user.getUsername() + "  |  Period: " + monthYear
                         + "  |  Generated: " + generatedTime,
                 subtitleFont);
         metaParagraph.setSpacingBefore(4f);

@@ -162,7 +162,7 @@ public class MainDashboardFrame extends JFrame {
     }
 
     private String formatStudentMetaText() {
-        return currentUser.getFullName() + " (" + currentUser.getStudentId() + ")  |  Monthly Allowance: "
+        return currentUser.getUsername() + "  |  Monthly Allowance: "
                 + CurrencyFormatter.formatRinggit(currentUser.getMonthlyAllowance());
     }
 

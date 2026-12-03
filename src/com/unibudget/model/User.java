@@ -1,32 +1,22 @@
 package com.unibudget.model;
 
 /**
- * Represents a student user account in UniBudget.
+ * Represents a user account in UniBudget.
  */
 public class User extends BaseEntity {
 
     private int userId;
     private String username;
     private String passwordHash;
-    private String fullName;
-    private String studentId;
     private double monthlyAllowance;
 
     public User() {
     }
 
-    public User(
-            int userId,
-            String username,
-            String passwordHash,
-            String fullName,
-            String studentId,
-            double monthlyAllowance) {
+    public User(int userId, String username, String passwordHash, double monthlyAllowance) {
         this.userId = userId;
         this.username = username;
         this.passwordHash = passwordHash;
-        this.fullName = fullName;
-        this.studentId = studentId;
         this.monthlyAllowance = monthlyAllowance;
     }
 
@@ -57,22 +47,6 @@ public class User extends BaseEntity {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
-    }
-
-    public String getFullName() {
-        return fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
-
-    public String getStudentId() {
-        return studentId;
-    }
-
-    public void setStudentId(String studentId) {
-        this.studentId = studentId;
     }
 
     public double getMonthlyAllowance() {

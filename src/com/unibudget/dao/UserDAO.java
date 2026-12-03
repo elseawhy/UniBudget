@@ -15,8 +15,7 @@ import java.sql.Timestamp;
 public class UserDAO {
 
     public User findActiveByUsername(String username) throws SQLException {
-        String query = "SELECT UserID, Username, PasswordHash, FullName, StudentID, "
-                + "MonthlyAllowance, CreationTime, DeletionTime "
+        String query = "SELECT UserID, Username, PasswordHash, MonthlyAllowance, CreationTime, DeletionTime "
                 + "FROM `USER` WHERE Username = ? AND DeletionTime IS NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -32,8 +31,7 @@ public class UserDAO {
     }
 
     public User findById(int userId) throws SQLException {
-        String query = "SELECT UserID, Username, PasswordHash, FullName, StudentID, "
-                + "MonthlyAllowance, CreationTime, DeletionTime "
+        String query = "SELECT UserID, Username, PasswordHash, MonthlyAllowance, CreationTime, DeletionTime "
                 + "FROM `USER` WHERE UserID = ? AND DeletionTime IS NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -60,16 +58,13 @@ public class UserDAO {
     }
 
     public User create(User user) throws SQLException {
-        String query = "INSERT INTO `USER` (Username, PasswordHash, FullName, StudentID, MonthlyAllowance) "
-                + "VALUES (?, ?, ?, ?, ?)";
+        String query = "INSERT INTO `USER` (Username, PasswordHash, MonthlyAllowance) VALUES (?, ?, ?)";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, user.getUsername());
             statement.setString(2, user.getPasswordHash());
-            statement.setString(3, user.getFullName());
-            statement.setString(4, user.getStudentId());
-            statement.setDouble(5, user.getMonthlyAllowance());
+            statement.setDouble(3, user.getMonthlyAllowance());
             statement.executeUpdate();
 
             try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
@@ -105,8 +100,6 @@ public class UserDAO {
         user.setUserId(resultSet.getInt("UserID"));
         user.setUsername(resultSet.getString("Username"));
         user.setPasswordHash(resultSet.getString("PasswordHash"));
-        user.setFullName(resultSet.getString("FullName"));
-        user.setStudentId(resultSet.getString("StudentID"));
         user.setMonthlyAllowance(resultSet.getDouble("MonthlyAllowance"));
 
         Timestamp creationTimestamp = resultSet.getTimestamp("CreationTime");

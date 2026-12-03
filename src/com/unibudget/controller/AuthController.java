@@ -35,24 +35,14 @@ public class AuthController {
     public User register(
             String username,
             String plainTextPassword,
-            String fullName,
-            String studentId,
             double monthlyAllowance) throws ValidationException, SQLException {
         String cleanUsername = username == null ? "" : username.trim();
-        String cleanFullName = fullName == null ? "" : fullName.trim();
-        String cleanStudentId = studentId == null ? "" : studentId.trim();
 
         if (cleanUsername.length() < 3) {
             throw new ValidationException("Username must be at least 3 characters.");
         }
         if (plainTextPassword == null || plainTextPassword.length() < 6) {
             throw new ValidationException("Password must be at least 6 characters.");
-        }
-        if (cleanFullName.isEmpty()) {
-            throw new ValidationException("Full name is required.");
-        }
-        if (cleanStudentId.isEmpty()) {
-            throw new ValidationException("Student ID is required.");
         }
         if (monthlyAllowance < 0.0) {
             throw new ValidationException("Monthly allowance cannot be negative.");
@@ -64,8 +54,6 @@ public class AuthController {
         User newUser = new User();
         newUser.setUsername(cleanUsername);
         newUser.setPasswordHash(PasswordHasher.hashPassword(plainTextPassword));
-        newUser.setFullName(cleanFullName);
-        newUser.setStudentId(cleanStudentId);
         newUser.setMonthlyAllowance(monthlyAllowance);
         return userDAO.create(newUser);
     }

@@ -16,8 +16,6 @@ public final class DatabaseInitializer {
                     + "UserID INT AUTO_INCREMENT PRIMARY KEY, "
                     + "Username VARCHAR(50) NOT NULL UNIQUE, "
                     + "PasswordHash VARCHAR(64) NOT NULL, "
-                    + "FullName VARCHAR(100) NOT NULL, "
-                    + "StudentID VARCHAR(20) NOT NULL, "
                     + "MonthlyAllowance DECIMAL(10, 2) NOT NULL DEFAULT 1000.00, "
                     + "CreationTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
                     + "DeletionTime TIMESTAMP NULL DEFAULT NULL"
