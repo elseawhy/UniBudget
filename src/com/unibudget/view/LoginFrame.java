@@ -162,9 +162,9 @@ public class LoginFrame extends JFrame {
         registerPasswordField = new JPasswordField(20);
         registerAllowanceField = new JTextField("1000.00", 20);
 
-        addFormRow(panel, constraints, 0, "Username:", registerUsernameField);
-        addFormRow(panel, constraints, 1, "Password:", registerPasswordField);
-        addFormRow(panel, constraints, 2, "Monthly Allowance (RM):", registerAllowanceField);
+        ThemePalette.addFormRow(panel, constraints, 0, "Username:", registerUsernameField);
+        ThemePalette.addFormRow(panel, constraints, 1, "Password:", registerPasswordField);
+        ThemePalette.addFormRow(panel, constraints, 2, "Monthly Allowance (RM):", registerAllowanceField);
 
         JButton registerButton = ThemePalette.createSuccessButton("Create Account");
         registerButton.addActionListener(event -> handleRegister());
@@ -176,23 +176,6 @@ public class LoginFrame extends JFrame {
         panel.add(registerButton, constraints);
 
         return panel;
-    }
-
-    private void addFormRow(
-            JPanel panel,
-            GridBagConstraints constraints,
-            int rowIndex,
-            String labelText,
-            JTextField field) {
-        constraints.gridwidth = 1;
-        constraints.gridx = 0;
-        constraints.gridy = rowIndex;
-        constraints.weightx = 0.0;
-        panel.add(new JLabel(labelText), constraints);
-
-        constraints.gridx = 1;
-        constraints.weightx = 1.0;
-        panel.add(field, constraints);
     }
 
     private void handleLogin() {

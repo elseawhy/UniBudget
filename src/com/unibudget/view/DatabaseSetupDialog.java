@@ -109,11 +109,11 @@ public class DatabaseSetupDialog extends JDialog {
             }
         });
 
-        addRow(formCard, constraints, 0, "Host:", hostField);
-        addRow(formCard, constraints, 1, "Port:", portField);
-        addRow(formCard, constraints, 2, "Database Name:", databaseNameField);
-        addRow(formCard, constraints, 3, "Username:", usernameField);
-        addRow(formCard, constraints, 4, "Password:", passwordField);
+        ThemePalette.addFormRow(formCard, constraints, 0, "Host:", hostField);
+        ThemePalette.addFormRow(formCard, constraints, 1, "Port:", portField);
+        ThemePalette.addFormRow(formCard, constraints, 2, "Database Name:", databaseNameField);
+        ThemePalette.addFormRow(formCard, constraints, 3, "Username:", usernameField);
+        ThemePalette.addFormRow(formCard, constraints, 4, "Password:", passwordField);
 
         constraints.gridx = 1;
         constraints.gridy = 5;
@@ -156,22 +156,6 @@ public class DatabaseSetupDialog extends JDialog {
         buttonBar.add(saveAndConnectButton);
         getRootPane().setDefaultButton(saveAndConnectButton);
         return buttonBar;
-    }
-
-    private void addRow(
-            JPanel panel,
-            GridBagConstraints constraints,
-            int rowIndex,
-            String labelText,
-            javax.swing.JComponent component) {
-        constraints.gridx = 0;
-        constraints.gridy = rowIndex;
-        constraints.weightx = 0.0;
-        panel.add(new JLabel(labelText), constraints);
-
-        constraints.gridx = 1;
-        constraints.weightx = 1.0;
-        panel.add(component, constraints);
     }
 
     private DatabaseConfig buildConfigFromInputs() {

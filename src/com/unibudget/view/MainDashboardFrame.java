@@ -205,8 +205,7 @@ public class MainDashboardFrame extends JFrame {
         fileChooser.setFileFilter(new FileNameExtensionFilter("PDF Documents (*.pdf)", "pdf"));
         fileChooser.setSelectedFile(new File("UniBudget_Report_" + selectedMonthYear + ".pdf"));
 
-        int selectionResult = fileChooser.showSaveDialog(this);
-        if (selectionResult != JFileChooser.APPROVE_OPTION) {
+        if (fileChooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
 

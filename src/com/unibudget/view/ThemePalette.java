@@ -2,8 +2,11 @@ package com.unibudget.view;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.Border;
 
@@ -51,26 +54,37 @@ public final class ThemePalette {
     }
 
     public static JButton createPrimaryButton(String text) {
-        JButton button = new JButton(text);
-        button.setBackground(PRIMARY);
-        button.setForeground(Color.WHITE);
-        button.setFont(BOLD_BODY_FONT);
-        button.setFocusPainted(false);
-        return button;
+        return createStyledButton(text, PRIMARY);
     }
 
     public static JButton createDangerButton(String text) {
-        JButton button = new JButton(text);
-        button.setBackground(DANGER);
-        button.setForeground(Color.WHITE);
-        button.setFont(BOLD_BODY_FONT);
-        button.setFocusPainted(false);
-        return button;
+        return createStyledButton(text, DANGER);
     }
 
     public static JButton createSuccessButton(String text) {
+        return createStyledButton(text, SUCCESS);
+    }
+
+    public static void addFormRow(
+            JPanel panel,
+            GridBagConstraints constraints,
+            int rowIndex,
+            String labelText,
+            JComponent component) {
+        constraints.gridwidth = 1;
+        constraints.gridx = 0;
+        constraints.gridy = rowIndex;
+        constraints.weightx = 0.0;
+        panel.add(new JLabel(labelText), constraints);
+
+        constraints.gridx = 1;
+        constraints.weightx = 1.0;
+        panel.add(component, constraints);
+    }
+
+    private static JButton createStyledButton(String text, Color backgroundColor) {
         JButton button = new JButton(text);
-        button.setBackground(SUCCESS);
+        button.setBackground(backgroundColor);
         button.setForeground(Color.WHITE);
         button.setFont(BOLD_BODY_FONT);
         button.setFocusPainted(false);

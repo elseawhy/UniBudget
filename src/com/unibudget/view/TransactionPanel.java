@@ -68,7 +68,6 @@ public class TransactionPanel extends JPanel implements RefreshableView {
         this.selectedMonthYear = initialMonthYear;
         this.onDataChanged = onDataChanged;
         initializeUserInterface();
-        loadCategoriesIntoFilter();
         refreshData(initialMonthYear);
     }
 
@@ -92,8 +91,11 @@ public class TransactionPanel extends JPanel implements RefreshableView {
 
         categoryFilterComboBox = new JComboBox<>();
         typeFilterComboBox = new JComboBox<>(new String[]{"ALL", Category.TYPE_EXPENSE, Category.TYPE_INCOME});
-        paymentMethodFilterComboBox = new JComboBox<>(
-                new String[]{"ALL", "DuitNow QR", "Cash", "Debit Card", "E-Wallet", "Bank Transfer"});
+        paymentMethodFilterComboBox = new JComboBox<>();
+        paymentMethodFilterComboBox.addItem("ALL");
+        for (String method : TransactionDialog.PAYMENT_METHODS) {
+            paymentMethodFilterComboBox.addItem(method);
+        }
 
         JButton searchButton = ThemePalette.createPrimaryButton("Search");
         searchButton.addActionListener(event -> performSearch());

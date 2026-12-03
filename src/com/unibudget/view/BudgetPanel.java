@@ -58,7 +58,6 @@ public class BudgetPanel extends JPanel implements RefreshableView {
         this.selectedMonthYear = initialMonthYear;
         this.onDataChanged = onDataChanged;
         initializeUserInterface();
-        loadExpenseCategories();
         refreshData(initialMonthYear);
     }
 
@@ -146,6 +145,8 @@ public class BudgetPanel extends JPanel implements RefreshableView {
     }
 
     private TableCellRenderer createProgressBarRenderer() {
+        JProgressBar progressBar = new JProgressBar(0, 100);
+        progressBar.setStringPainted(true);
         return (table, value, isSelected, hasFocus, rowIndex, columnIndex) -> {
             String rawText = value == null ? "0.0%" : value.toString();
             double percentage = 0.0;
@@ -155,9 +156,7 @@ public class BudgetPanel extends JPanel implements RefreshableView {
                 percentage = 0.0;
             }
 
-            JProgressBar progressBar = new JProgressBar(0, 100);
             progressBar.setValue((int) Math.min(100, Math.round(percentage)));
-            progressBar.setStringPainted(true);
             progressBar.setString(rawText);
             if (percentage >= 100.0) {
                 progressBar.setForeground(ThemePalette.DANGER);

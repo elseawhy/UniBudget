@@ -15,7 +15,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -25,7 +24,7 @@ import javax.swing.JTextField;
  */
 public class TransactionDialog extends JDialog {
 
-    private static final String[] PAYMENT_METHODS = {
+    public static final String[] PAYMENT_METHODS = {
             "DuitNow QR", "Cash", "Debit Card", "E-Wallet", "Bank Transfer"
     };
 
@@ -73,12 +72,12 @@ public class TransactionDialog extends JDialog {
             populateExistingValues(categories);
         }
 
-        addRow(formPanel, constraints, 0, "Title:", titleField);
-        addRow(formPanel, constraints, 1, "Category:", categoryComboBox);
-        addRow(formPanel, constraints, 2, "Amount (RM):", amountField);
-        addRow(formPanel, constraints, 3, "Date (YYYY-MM-DD):", dateField);
-        addRow(formPanel, constraints, 4, "Payment Method:", paymentMethodComboBox);
-        addRow(formPanel, constraints, 5, "Notes (optional):", notesField);
+        ThemePalette.addFormRow(formPanel, constraints, 0, "Title:", titleField);
+        ThemePalette.addFormRow(formPanel, constraints, 1, "Category:", categoryComboBox);
+        ThemePalette.addFormRow(formPanel, constraints, 2, "Amount (RM):", amountField);
+        ThemePalette.addFormRow(formPanel, constraints, 3, "Date (YYYY-MM-DD):", dateField);
+        ThemePalette.addFormRow(formPanel, constraints, 4, "Payment Method:", paymentMethodComboBox);
+        ThemePalette.addFormRow(formPanel, constraints, 5, "Notes (optional):", notesField);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(0, 12, 8, 12));
@@ -116,22 +115,6 @@ public class TransactionDialog extends JDialog {
                 break;
             }
         }
-    }
-
-    private void addRow(
-            JPanel panel,
-            GridBagConstraints constraints,
-            int rowIndex,
-            String labelText,
-            javax.swing.JComponent component) {
-        constraints.gridx = 0;
-        constraints.gridy = rowIndex;
-        constraints.weightx = 0.0;
-        panel.add(new JLabel(labelText), constraints);
-
-        constraints.gridx = 1;
-        constraints.weightx = 1.0;
-        panel.add(component, constraints);
     }
 
     private void handleSave() {

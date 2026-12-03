@@ -64,8 +64,6 @@ public class OverviewPanel extends JPanel implements RefreshableView {
     private DefaultTableModel recentTransactionsModel;
     private JTable recentTransactionsTable;
 
-    private ForecastSummary latestForecastSummary;
-
     public OverviewPanel(
             User currentUser,
             ForecastController forecastController,
@@ -322,9 +320,7 @@ public class OverviewPanel extends JPanel implements RefreshableView {
     @Override
     public void refreshData(String monthYear) {
         try {
-            latestForecastSummary = forecastController.generateMonthlyForecast(currentUser, monthYear);
-            renderSummary(latestForecastSummary);
-
+            renderSummary(forecastController.generateMonthlyForecast(currentUser, monthYear));
             List<Transaction> activeTransactions = transactionController.searchActiveTransactions(
                     currentUser.getUserId(), monthYear, null, null, null);
             renderRecentTransactions(activeTransactions, monthYear);
@@ -430,9 +426,5 @@ public class OverviewPanel extends JPanel implements RefreshableView {
                     formattedAmount
             });
         }
-    }
-
-    public ForecastSummary getLatestForecastSummary() {
-        return latestForecastSummary;
     }
 }
