@@ -1,0 +1,85 @@
+package com.unibudget.controller;
+
+import com.unibudget.dao.UserDAO;
+import com.unibudget.model.User;
+import com.unibudget.util.PasswordHasher;
+import java.sql.SQLException;
+
+/**
+ * Handles student login, registration, and allowance profile updates.
+ */
+public class AuthController {
+
+    private final UserDAO userDAO;
+
+    public AuthController() {
+        this.userDAO = new UserDAO();
+    }
+
+    public User login(String username, String plainTextPassword) throws SQLException {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username is required.");
+        }
+        if (plainTextPassword == null || plainTextPassword.isBlank()) {
+            throw new IllegalArgumentException("Password is required.");
+        }
+
+        User user = userDAO.findActiveByUsername(username.trim());
+        if (user == null || !PasswordHasher.verifyPassword(plainTextPassword, user.getPasswordHash())) {
+            return null;
+        }
+        return user;
+    }
+
+    public User register(
+            String username,
+            String plainTextPassword,
+            String fullName,
+            String studentId,
+            double monthlyAllowance) throws SQLException {
+        String cleanUsername = username == null ? "" : username.trim();
+        String cleanFullName = fullName == null ? "" : fullName.trim();
+        String cleanStudentId = studentId == null ? "" : studentId.trim();
+
+        if (cleanUsername.length() < 3) {
+            throw new IllegalArgumentException("Username must be at least 3 characters.");
+        }
+        if (plainTextPassword == null || plainTextPassword.length() < 6) {
+            throw new IllegalArgumentException("Password must be at least 6 characters.");
+        }
+        if (cleanFullName.isEmpty()) {
+            throw new IllegalArgumentException("Full name is required.");
+        }
+        if (cleanStudentId.isEmpty()) {
+            throw new IllegalArgumentException("Student ID is required.");
+        }
+        if (monthlyAllowance < 0.0) {
+            throw new IllegalArgumentException("Monthly allowance cannot be negative.");
+        }
+        if (userDAO.existsByUsername(cleanUsername)) {
+            throw new IllegalArgumentException("Username is already taken. Please choose another.");
+        }
+
+        User newUser = new User();
+        newUser.setUsername(cleanUsername);
+        newUser.setPasswordHash(PasswordHasher.hashPassword(plainTextPassword));
+        newUser.setFullName(cleanFullName);
+        newUser.setStudentId(cleanStudentId);
+        newUser.setMonthlyAllowance(monthlyAllowance);
+        return userDAO.create(newUser);
+    }
+
+    public boolean updateMonthlyAllowance(User currentUser, double newAllowance) throws SQLException {
+        if (currentUser == null) {
+            throw new IllegalArgumentException("No logged-in user.");
+        }
+        if (newAllowance < 0.0) {
+            throw new IllegalArgumentException("Monthly allowance cannot be negative.");
+        }
+        boolean updated = userDAO.updateMonthlyAllowance(currentUser.getUserId(), newAllowance);
+        if (updated) {
+            currentUser.setMonthlyAllowance(newAllowance);
+        }
+        return updated;
+    }
+}
