@@ -110,8 +110,8 @@ public class LoginFrame extends JFrame {
         constraints.fill = GridBagConstraints.HORIZONTAL;
         constraints.insets = new Insets(8, 6, 8, 6);
 
-        loginUsernameField = new JTextField("student1", 22);
-        loginPasswordField = new JPasswordField("password123", 22);
+        loginUsernameField = new JTextField(22);
+        loginPasswordField = new JPasswordField(22);
 
         constraints.gridx = 0;
         constraints.gridy = 0;
@@ -140,14 +140,14 @@ public class LoginFrame extends JFrame {
         constraints.insets = new Insets(16, 6, 8, 6);
         panel.add(loginButton, constraints);
 
-        JLabel demoHintLabel = new JLabel(
-                "Demo Account: student1 / password123",
+        JLabel registerHintLabel = new JLabel(
+                "New here? Switch to the Register Account tab to get started.",
                 SwingConstants.CENTER);
-        demoHintLabel.setFont(ThemePalette.BODY_FONT);
-        demoHintLabel.setForeground(ThemePalette.TEXT_MUTED);
+        registerHintLabel.setFont(ThemePalette.BODY_FONT);
+        registerHintLabel.setForeground(ThemePalette.TEXT_MUTED);
         constraints.gridy = 3;
         constraints.insets = new Insets(4, 6, 4, 6);
-        panel.add(demoHintLabel, constraints);
+        panel.add(registerHintLabel, constraints);
 
         getRootPane().setDefaultButton(loginButton);
         return panel;

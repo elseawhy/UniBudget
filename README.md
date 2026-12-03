@@ -29,7 +29,7 @@ UniBudget is a Java Swing desktop application built with the **Model-View-Contro
 
 ## Database Design (4 Normalized Tables)
 
-Defined in [`sql/schema.sql`](sql/schema.sql):
+Automatically initialized on first launch via [`DatabaseInitializer.java`](src/com/unibudget/util/DatabaseInitializer.java):
 
 1. `USER` — Student profiles, SHA-256 hashed passwords, monthly allowance, `CreationTime`, and `DeletionTime`.
 2. `CATEGORY` — Expense and income categories with descriptions, `CreationTime`, and `DeletionTime`.
@@ -43,11 +43,11 @@ Defined in [`sql/schema.sql`](sql/schema.sql):
 ```text
 src/com/unibudget/
 ├── Main.java                 # Application entry point & FlatLaf initialization
-├── model/                    # Domain entities (User, Category, Transaction, Budget, ForecastSummary)
+├── model/                    # Domain entities (BaseEntity, User, Category, Transaction, Budget, ForecastSummary)
 ├── dao/                      # JDBC data access layer (UserDAO, CategoryDAO, TransactionDAO, BudgetDAO)
 ├── controller/               # Business logic & forecaster (AuthController, TransactionController, BudgetController, ForecastController)
-├── view/                     # Swing UI (LoginFrame, MainDashboardFrame, OverviewPanel, TransactionPanel, BudgetPanel, AnalyticsPanel, TrashPanel)
-└── util/                     # DatabaseConfig, DatabaseConnection, DatabaseInitializer, PasswordHasher, CurrencyFormatter, PdfReportGenerator
+├── view/                     # Swing UI (RefreshableView, LoginFrame, DatabaseSetupDialog, MainDashboardFrame, OverviewPanel, TransactionPanel, BudgetPanel, AnalyticsPanel, TrashPanel)
+└── util/                     # DatabaseConfig, DatabaseConnection, DatabaseInitializer, ValidationException, PasswordHasher, CurrencyFormatter, PdfReportGenerator
 ```
 
 ---
@@ -64,14 +64,7 @@ Simply run the application—on first boot, **UniBudget opens a Database Connect
 - Click **Save & Connect** to save settings locally to `config/database.properties` (gitignored) and automatically create `unibudget_db`, all 4 tables, and the 9 default categories.
 - Subsequent launches remember your saved credentials automatically, and you can update them anytime via **Database Settings...** on the Sign In screen.
 
-### 2. Optional Demo Seed Data
-If you also want sample demo transactions and budgets preloaded (`student1` / `password123`), optionally import `sql/seed.sql`:
-```bash
-mariadb -u root -p < sql/schema.sql
-mariadb -u root -p < sql/seed.sql
-```
-
-### 3. Build & Run
+### 2. Build & Run
 - **Linux / macOS:**
   ```bash
   ./run.sh
@@ -82,6 +75,5 @@ mariadb -u root -p < sql/seed.sql
   ```
 - **Eclipse IDE:** Choose **File → Import → Existing Projects into Workspace** and select the `UniBudget` folder, then run `com.unibudget.Main`.
 
-### Demo Account
-- **Username:** `student1`
-- **Password:** `password123`
+### 3. Create Your Student Account
+On the Sign In window, switch to the **Register Account** tab to create a new student profile with your monthly allowance.
