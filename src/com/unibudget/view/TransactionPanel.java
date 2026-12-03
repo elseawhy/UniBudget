@@ -11,6 +11,8 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.Frame;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
@@ -175,11 +177,20 @@ public class TransactionPanel extends JPanel implements RefreshableView {
             }
         });
 
+        transactionTable.setToolTipText("Double-click a row to edit, or press Delete to move it to Recycle Bin");
         transactionTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
                 if (event.getClickCount() == 2 && transactionTable.getSelectedRow() >= 0) {
                     handleEditSelected();
+                }
+            }
+        });
+        transactionTable.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent event) {
+                if (event.getKeyCode() == KeyEvent.VK_DELETE && transactionTable.getSelectedRow() >= 0) {
+                    handleSoftDeleteSelected();
                 }
             }
         });
@@ -229,11 +240,17 @@ public class TransactionPanel extends JPanel implements RefreshableView {
 
     private void loadCategoriesIntoFilter() {
         try {
+            Category previouslySelected = (Category) categoryFilterComboBox.getSelectedItem();
+            int previousCategoryId = previouslySelected != null ? previouslySelected.getCategoryId() : 0;
+
             availableCategories = transactionController.getAllActiveCategories();
             categoryFilterComboBox.removeAllItems();
             categoryFilterComboBox.addItem(new Category(0, "All Categories", "", ""));
             for (Category category : availableCategories) {
                 categoryFilterComboBox.addItem(category);
+                if (category.getCategoryId() == previousCategoryId) {
+                    categoryFilterComboBox.setSelectedItem(category);
+                }
             }
         } catch (SQLException exception) {
             JOptionPane.showMessageDialog(
