@@ -17,6 +17,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
@@ -24,6 +25,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
 
 /**
  * Displays monthly category budget limits, live spent progress, and status alerts.
@@ -107,7 +109,7 @@ public class BudgetPanel extends JPanel implements RefreshableView {
         budgetTable.getColumnModel().getColumn(3).setCellRenderer(rightAlignRenderer);
         budgetTable.getColumnModel().getColumn(4).setCellRenderer(rightAlignRenderer);
         budgetTable.getColumnModel().getColumn(5).setCellRenderer(rightAlignRenderer);
-        budgetTable.getColumnModel().getColumn(6).setCellRenderer(rightAlignRenderer);
+        budgetTable.getColumnModel().getColumn(6).setCellRenderer(createProgressBarRenderer());
 
         budgetTable.getColumnModel().getColumn(7).setCellRenderer(new DefaultTableCellRenderer() {
             @Override
@@ -141,6 +143,31 @@ public class BudgetPanel extends JPanel implements RefreshableView {
 
         tableCard.add(new JScrollPane(budgetTable), BorderLayout.CENTER);
         return tableCard;
+    }
+
+    private TableCellRenderer createProgressBarRenderer() {
+        return (table, value, isSelected, hasFocus, rowIndex, columnIndex) -> {
+            String rawText = value == null ? "0.0%" : value.toString();
+            double percentage = 0.0;
+            try {
+                percentage = Double.parseDouble(rawText.replace("%", "").trim());
+            } catch (NumberFormatException ignored) {
+                percentage = 0.0;
+            }
+
+            JProgressBar progressBar = new JProgressBar(0, 100);
+            progressBar.setValue((int) Math.min(100, Math.round(percentage)));
+            progressBar.setStringPainted(true);
+            progressBar.setString(rawText);
+            if (percentage >= 100.0) {
+                progressBar.setForeground(ThemePalette.DANGER);
+            } else if (percentage >= 80.0) {
+                progressBar.setForeground(ThemePalette.WARNING);
+            } else {
+                progressBar.setForeground(ThemePalette.SUCCESS);
+            }
+            return progressBar;
+        };
     }
 
     private JPanel createActionBar() {
@@ -187,6 +214,7 @@ public class BudgetPanel extends JPanel implements RefreshableView {
     @Override
     public void refreshData(String monthYear) {
         this.selectedMonthYear = monthYear;
+        loadExpenseCategories();
         try {
             displayedBudgets = budgetController.getActiveBudgetsForMonth(currentUser.getUserId(), monthYear);
             tableModel.setRowCount(0);
