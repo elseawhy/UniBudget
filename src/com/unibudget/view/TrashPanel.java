@@ -1,14 +1,15 @@
 package com.unibudget.view;
 
 import com.unibudget.controller.BudgetController;
+import com.unibudget.controller.CategoryController;
 import com.unibudget.controller.TransactionController;
 import com.unibudget.model.Budget;
+import com.unibudget.model.Category;
 import com.unibudget.model.Transaction;
 import com.unibudget.model.User;
 import com.unibudget.util.CurrencyFormatter;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
 import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -18,12 +19,14 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Recycle Bin panel displaying soft-deleted transactions and budgets with one-click Restore.
+ * Recycle Bin panel displaying soft-deleted transactions, budgets, and categories
+ * with one-click Restore support.
  */
 public class TrashPanel extends JPanel implements RefreshableView {
 
@@ -32,6 +35,7 @@ public class TrashPanel extends JPanel implements RefreshableView {
     private final User currentUser;
     private final TransactionController transactionController;
     private final BudgetController budgetController;
+    private final CategoryController categoryController;
     private final Runnable onDataChanged;
 
     private DefaultTableModel deletedTransactionsModel;
@@ -39,6 +43,9 @@ public class TrashPanel extends JPanel implements RefreshableView {
 
     private DefaultTableModel deletedBudgetsModel;
     private JTable deletedBudgetsTable;
+
+    private DefaultTableModel deletedCategoriesModel;
+    private JTable deletedCategoriesTable;
 
     public TrashPanel(
             User currentUser,
@@ -48,6 +55,7 @@ public class TrashPanel extends JPanel implements RefreshableView {
         this.currentUser = currentUser;
         this.transactionController = transactionController;
         this.budgetController = budgetController;
+        this.categoryController = new CategoryController();
         this.onDataChanged = onDataChanged;
         initializeUserInterface();
         refreshData(null);
@@ -70,47 +78,26 @@ public class TrashPanel extends JPanel implements RefreshableView {
         headerCard.add(titleLabel, BorderLayout.NORTH);
         headerCard.add(subtitleLabel, BorderLayout.SOUTH);
 
-        JPanel splitTablesPanel = new JPanel(new GridLayout(2, 1, 0, 12));
-        splitTablesPanel.setOpaque(false);
-        splitTablesPanel.add(createDeletedTransactionsCard());
-        splitTablesPanel.add(createDeletedBudgetsCard());
+        JTabbedPane trashTabs = new JTabbedPane();
+        trashTabs.setFont(ThemePalette.BOLD_BODY_FONT);
+        trashTabs.addTab("Deleted Transactions", createDeletedTransactionsCard());
+        trashTabs.addTab("Deleted Budgets", createDeletedBudgetsCard());
+        trashTabs.addTab("Deleted Categories", createDeletedCategoriesCard());
 
         add(headerCard, BorderLayout.NORTH);
-        add(splitTablesPanel, BorderLayout.CENTER);
+        add(trashTabs, BorderLayout.CENTER);
     }
 
     private JPanel createDeletedTransactionsCard() {
         JPanel card = ThemePalette.createCardPanel(10);
         card.setLayout(new BorderLayout(0, 8));
 
-        JPanel topRow = new JPanel(new BorderLayout());
-        topRow.setOpaque(false);
-        JLabel sectionLabel = new JLabel("Soft-Deleted Transactions");
-        sectionLabel.setFont(ThemePalette.BOLD_BODY_FONT);
+        JPanel topRow = createSectionBar("Soft-Deleted Transactions", "Restore Selected Transaction",
+                this::handleRestoreTransaction);
 
-        JButton restoreTransactionButton = ThemePalette.createSuccessButton("Restore Selected Transaction");
-        restoreTransactionButton.addActionListener(event -> handleRestoreTransaction());
-
-        JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        rightPanel.setOpaque(false);
-        rightPanel.add(restoreTransactionButton);
-
-        topRow.add(sectionLabel, BorderLayout.WEST);
-        topRow.add(rightPanel, BorderLayout.EAST);
-
-        deletedTransactionsModel = new DefaultTableModel(
-                new String[]{"ID", "Date", "Title", "Category", "Amount", "Deleted At"}, 0) {
-            @Override
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return false;
-            }
-        };
-
-        deletedTransactionsTable = new JTable(deletedTransactionsModel);
-        deletedTransactionsTable.setRowHeight(26);
-        deletedTransactionsTable.setFont(ThemePalette.BODY_FONT);
-        deletedTransactionsTable.getTableHeader().setFont(ThemePalette.BOLD_BODY_FONT);
-        deletedTransactionsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        deletedTransactionsModel = createReadOnlyTableModel(
+                new String[]{"ID", "Date", "Title", "Category", "Amount", "Deleted At"});
+        deletedTransactionsTable = createStyledTable(deletedTransactionsModel);
 
         card.add(topRow, BorderLayout.NORTH);
         card.add(new JScrollPane(deletedTransactionsTable), BorderLayout.CENTER);
@@ -121,38 +108,69 @@ public class TrashPanel extends JPanel implements RefreshableView {
         JPanel card = ThemePalette.createCardPanel(10);
         card.setLayout(new BorderLayout(0, 8));
 
+        JPanel topRow = createSectionBar("Soft-Deleted Budgets", "Restore Selected Budget",
+                this::handleRestoreBudget);
+
+        deletedBudgetsModel = createReadOnlyTableModel(
+                new String[]{"ID", "Category", "Month", "Monthly Limit", "Deleted At"});
+        deletedBudgetsTable = createStyledTable(deletedBudgetsModel);
+
+        card.add(topRow, BorderLayout.NORTH);
+        card.add(new JScrollPane(deletedBudgetsTable), BorderLayout.CENTER);
+        return card;
+    }
+
+    private JPanel createDeletedCategoriesCard() {
+        JPanel card = ThemePalette.createCardPanel(10);
+        card.setLayout(new BorderLayout(0, 8));
+
+        JPanel topRow = createSectionBar("Soft-Deleted Categories", "Restore Selected Category",
+                this::handleRestoreCategory);
+
+        deletedCategoriesModel = createReadOnlyTableModel(
+                new String[]{"ID", "Category Name", "Type", "Description", "Deleted At"});
+        deletedCategoriesTable = createStyledTable(deletedCategoriesModel);
+
+        card.add(topRow, BorderLayout.NORTH);
+        card.add(new JScrollPane(deletedCategoriesTable), BorderLayout.CENTER);
+        return card;
+    }
+
+    private JPanel createSectionBar(String titleText, String buttonText, Runnable action) {
         JPanel topRow = new JPanel(new BorderLayout());
         topRow.setOpaque(false);
-        JLabel sectionLabel = new JLabel("Soft-Deleted Budgets");
+
+        JLabel sectionLabel = new JLabel(titleText);
         sectionLabel.setFont(ThemePalette.BOLD_BODY_FONT);
 
-        JButton restoreBudgetButton = ThemePalette.createSuccessButton("Restore Selected Budget");
-        restoreBudgetButton.addActionListener(event -> handleRestoreBudget());
+        JButton restoreButton = ThemePalette.createSuccessButton(buttonText);
+        restoreButton.addActionListener(event -> action.run());
 
         JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         rightPanel.setOpaque(false);
-        rightPanel.add(restoreBudgetButton);
+        rightPanel.add(restoreButton);
 
         topRow.add(sectionLabel, BorderLayout.WEST);
         topRow.add(rightPanel, BorderLayout.EAST);
+        return topRow;
+    }
 
-        deletedBudgetsModel = new DefaultTableModel(
-                new String[]{"ID", "Category", "Month", "Monthly Limit", "Deleted At"}, 0) {
+    private DefaultTableModel createReadOnlyTableModel(String[] columnNames) {
+        return new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return false;
             }
         };
+    }
 
-        deletedBudgetsTable = new JTable(deletedBudgetsModel);
-        deletedBudgetsTable.setRowHeight(26);
-        deletedBudgetsTable.setFont(ThemePalette.BODY_FONT);
-        deletedBudgetsTable.getTableHeader().setFont(ThemePalette.BOLD_BODY_FONT);
-        deletedBudgetsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-
-        card.add(topRow, BorderLayout.NORTH);
-        card.add(new JScrollPane(deletedBudgetsTable), BorderLayout.CENTER);
-        return card;
+    private JTable createStyledTable(DefaultTableModel model) {
+        JTable table = new JTable(model);
+        table.setRowHeight(26);
+        table.setFont(ThemePalette.BODY_FONT);
+        table.getTableHeader().setFont(ThemePalette.BOLD_BODY_FONT);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        return table;
     }
 
     @Override
@@ -180,6 +198,18 @@ public class TrashPanel extends JPanel implements RefreshableView {
                         budget.getMonthYear(),
                         CurrencyFormatter.formatRinggit(budget.getMonthlyLimit()),
                         budget.getDeletionTime() != null ? budget.getDeletionTime().format(TIMESTAMP_FORMATTER) : "-"
+                });
+            }
+
+            List<Category> deletedCategories = categoryController.getDeletedCategories();
+            deletedCategoriesModel.setRowCount(0);
+            for (Category category : deletedCategories) {
+                deletedCategoriesModel.addRow(new Object[]{
+                        category.getCategoryId(),
+                        category.getCategoryName(),
+                        category.getCategoryType(),
+                        category.getDescription() == null ? "" : category.getDescription(),
+                        category.getDeletionTime() != null ? category.getDeletionTime().format(TIMESTAMP_FORMATTER) : "-"
                 });
             }
         } catch (SQLException exception) {
@@ -218,6 +248,21 @@ public class TrashPanel extends JPanel implements RefreshableView {
             onDataChanged.run();
         } catch (SQLException exception) {
             JOptionPane.showMessageDialog(this, "Could not restore budget:\n" + exception.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void handleRestoreCategory() {
+        int selectedRow = deletedCategoriesTable.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a soft-deleted category to restore.", "No Selection", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        int categoryId = (int) deletedCategoriesModel.getValueAt(selectedRow, 0);
+        try {
+            categoryController.restoreCategory(categoryId);
+            onDataChanged.run();
+        } catch (SQLException exception) {
+            JOptionPane.showMessageDialog(this, "Could not restore category:\n" + exception.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }
