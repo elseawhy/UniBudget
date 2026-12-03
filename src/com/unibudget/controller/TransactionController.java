@@ -32,7 +32,17 @@ public class TransactionController {
             String keyword,
             Integer categoryId,
             String categoryType) throws SQLException {
-        return transactionDAO.searchActive(userId, monthYear, keyword, categoryId, categoryType);
+        return transactionDAO.searchActive(userId, monthYear, keyword, categoryId, categoryType, null);
+    }
+
+    public List<Transaction> searchActiveTransactions(
+            int userId,
+            String monthYear,
+            String keyword,
+            Integer categoryId,
+            String categoryType,
+            String paymentMethod) throws SQLException {
+        return transactionDAO.searchActive(userId, monthYear, keyword, categoryId, categoryType, paymentMethod);
     }
 
     public Transaction addTransaction(Transaction transaction) throws ValidationException, SQLException {

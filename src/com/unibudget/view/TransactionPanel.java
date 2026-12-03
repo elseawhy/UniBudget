@@ -50,6 +50,7 @@ public class TransactionPanel extends JPanel implements RefreshableView {
     private JTextField searchField;
     private JComboBox<Category> categoryFilterComboBox;
     private JComboBox<String> typeFilterComboBox;
+    private JComboBox<String> paymentMethodFilterComboBox;
     private DefaultTableModel tableModel;
     private JTable transactionTable;
     private JLabel summaryLabel;
@@ -82,12 +83,14 @@ public class TransactionPanel extends JPanel implements RefreshableView {
         JPanel filterCard = ThemePalette.createCardPanel(12);
         filterCard.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 4));
 
-        searchField = new JTextField(20);
+        searchField = new JTextField(16);
         searchField.setToolTipText("Search by title, notes, category, or payment method");
         searchField.addActionListener(event -> performSearch());
 
         categoryFilterComboBox = new JComboBox<>();
         typeFilterComboBox = new JComboBox<>(new String[]{"ALL", Category.TYPE_EXPENSE, Category.TYPE_INCOME});
+        paymentMethodFilterComboBox = new JComboBox<>(
+                new String[]{"ALL", "DuitNow QR", "Cash", "Debit Card", "E-Wallet", "Bank Transfer"});
 
         JButton searchButton = ThemePalette.createPrimaryButton("Search");
         searchButton.addActionListener(event -> performSearch());
@@ -99,6 +102,7 @@ public class TransactionPanel extends JPanel implements RefreshableView {
                 categoryFilterComboBox.setSelectedIndex(0);
             }
             typeFilterComboBox.setSelectedIndex(0);
+            paymentMethodFilterComboBox.setSelectedIndex(0);
             performSearch();
         });
 
@@ -108,6 +112,8 @@ public class TransactionPanel extends JPanel implements RefreshableView {
         filterCard.add(categoryFilterComboBox);
         filterCard.add(new JLabel("Type:"));
         filterCard.add(typeFilterComboBox);
+        filterCard.add(new JLabel("Method:"));
+        filterCard.add(paymentMethodFilterComboBox);
         filterCard.add(searchButton);
         filterCard.add(resetButton);
         return filterCard;
@@ -236,6 +242,7 @@ public class TransactionPanel extends JPanel implements RefreshableView {
                 ? selectedCategory.getCategoryId()
                 : null;
         String categoryType = (String) typeFilterComboBox.getSelectedItem();
+        String paymentMethod = (String) paymentMethodFilterComboBox.getSelectedItem();
 
         try {
             displayedTransactions = transactionController.searchActiveTransactions(
@@ -243,7 +250,8 @@ public class TransactionPanel extends JPanel implements RefreshableView {
                     selectedMonthYear,
                     keyword,
                     categoryId,
-                    categoryType);
+                    categoryType,
+                    paymentMethod);
 
             tableModel.setRowCount(0);
             double filteredExpenseTotal = 0.0;

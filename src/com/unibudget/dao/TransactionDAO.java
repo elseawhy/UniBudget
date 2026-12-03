@@ -117,6 +117,16 @@ public class TransactionDAO {
             String keyword,
             Integer categoryId,
             String categoryType) throws SQLException {
+        return searchActive(userId, monthYear, keyword, categoryId, categoryType, null);
+    }
+
+    public List<Transaction> searchActive(
+            int userId,
+            String monthYear,
+            String keyword,
+            Integer categoryId,
+            String categoryType,
+            String paymentMethod) throws SQLException {
         StringBuilder queryBuilder = new StringBuilder();
         queryBuilder.append("SELECT transactionRow.TransactionID, transactionRow.UserID, ")
                 .append("transactionRow.CategoryID, categoryRow.CategoryName, categoryRow.CategoryType, ")
@@ -155,6 +165,11 @@ public class TransactionDAO {
         if (categoryType != null && !categoryType.isBlank() && !"ALL".equalsIgnoreCase(categoryType)) {
             queryBuilder.append("AND categoryRow.CategoryType = ? ");
             parameters.add(categoryType.trim().toUpperCase());
+        }
+
+        if (paymentMethod != null && !paymentMethod.isBlank() && !"ALL".equalsIgnoreCase(paymentMethod)) {
+            queryBuilder.append("AND transactionRow.PaymentMethod = ? ");
+            parameters.add(paymentMethod.trim());
         }
 
         queryBuilder.append("ORDER BY transactionRow.TransactionDate DESC, transactionRow.TransactionID DESC");
