@@ -45,22 +45,23 @@ public final class PdfReportGenerator {
         try (FileOutputStream fileOutputStream = new FileOutputStream(outputFile)) {
             PdfWriter.getInstance(document, fileOutputStream);
             document.open();
+            try {
+                Font titleFont = new Font(Font.HELVETICA, 18, Font.BOLD, Color.WHITE);
+                Font subtitleFont = new Font(Font.HELVETICA, 10, Font.NORMAL, new Color(219, 234, 254));
+                Font sectionFont = new Font(Font.HELVETICA, 12, Font.BOLD, PRIMARY_COLOR);
+                Font labelFont = new Font(Font.HELVETICA, 9, Font.BOLD, new Color(51, 65, 85));
+                Font bodyFont = new Font(Font.HELVETICA, 9, Font.NORMAL, Color.DARK_GRAY);
+                Font tableHeaderFont = new Font(Font.HELVETICA, 9, Font.BOLD, Color.WHITE);
 
-            Font titleFont = new Font(Font.HELVETICA, 18, Font.BOLD, Color.WHITE);
-            Font subtitleFont = new Font(Font.HELVETICA, 10, Font.NORMAL, new Color(219, 234, 254));
-            Font sectionFont = new Font(Font.HELVETICA, 12, Font.BOLD, PRIMARY_COLOR);
-            Font labelFont = new Font(Font.HELVETICA, 9, Font.BOLD, new Color(51, 65, 85));
-            Font bodyFont = new Font(Font.HELVETICA, 9, Font.NORMAL, Color.DARK_GRAY);
-            Font tableHeaderFont = new Font(Font.HELVETICA, 9, Font.BOLD, Color.WHITE);
-
-            addHeaderBanner(document, user, forecastSummary.getMonthYear(), titleFont, subtitleFont);
-            addForecastSummarySection(document, forecastSummary, sectionFont, labelFont, bodyFont);
-            addRecommendationsSection(document, forecastSummary, sectionFont, bodyFont);
-            addBudgetsTable(document, budgets, sectionFont, tableHeaderFont, bodyFont);
-            addTransactionsTable(document, transactions, sectionFont, tableHeaderFont, bodyFont);
-        } finally {
-            if (document.isOpen()) {
-                document.close();
+                addHeaderBanner(document, user, forecastSummary.getMonthYear(), titleFont, subtitleFont);
+                addForecastSummarySection(document, forecastSummary, sectionFont, labelFont, bodyFont);
+                addRecommendationsSection(document, forecastSummary, sectionFont, bodyFont);
+                addBudgetsTable(document, budgets, sectionFont, tableHeaderFont, bodyFont);
+                addTransactionsTable(document, transactions, sectionFont, tableHeaderFont, bodyFont);
+            } finally {
+                if (document.isOpen()) {
+                    document.close();
+                }
             }
         }
     }
