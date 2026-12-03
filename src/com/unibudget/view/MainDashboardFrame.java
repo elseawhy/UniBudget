@@ -87,7 +87,7 @@ public class MainDashboardFrame extends JFrame {
         tabbedPane.addTab("Transactions", transactionPanel);
         tabbedPane.addTab("Budgets", budgetPanel);
         tabbedPane.addTab("Analytics & Charts", analyticsPanel);
-        tabbedPane.addTab("Recycle Bin (Soft Delete)", trashPanel);
+        tabbedPane.addTab("Recycle Bin", trashPanel);
 
         add(tabbedPane, BorderLayout.CENTER);
 
@@ -201,7 +201,7 @@ public class MainDashboardFrame extends JFrame {
     private void handleExportPdfReport() {
         String selectedMonthYear = getSelectedMonthYear();
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Save UniBudget Monthly Report (PDF)");
+        fileChooser.setDialogTitle("Save UniBudget Monthly Report");
         fileChooser.setFileFilter(new FileNameExtensionFilter("PDF Documents (*.pdf)", "pdf"));
         fileChooser.setSelectedFile(new File("UniBudget_Report_" + selectedMonthYear + ".pdf"));
 

@@ -187,7 +187,7 @@ public class BudgetPanel extends JPanel implements RefreshableView {
         JButton editBudgetButton = ThemePalette.createPrimaryButton("Edit Limit");
         editBudgetButton.addActionListener(event -> handleEditSelected());
 
-        JButton deleteBudgetButton = ThemePalette.createDangerButton("Soft Delete");
+        JButton deleteBudgetButton = ThemePalette.createDangerButton("Delete");
         deleteBudgetButton.addActionListener(event -> handleSoftDeleteSelected());
 
         buttonsPanel.add(addBudgetButton);
@@ -325,8 +325,8 @@ public class BudgetPanel extends JPanel implements RefreshableView {
         int confirmation = JOptionPane.showConfirmDialog(
                 this,
                 "Move budget for '" + selectedBudget.getCategoryName() + "' (" + selectedBudget.getMonthYear()
-                        + ") to Recycle Bin (Soft Delete)?",
-                "Confirm Soft Delete",
+                        + ") to Recycle Bin?",
+                "Confirm Delete",
                 JOptionPane.YES_NO_OPTION);
 
         if (confirmation == JOptionPane.YES_OPTION) {

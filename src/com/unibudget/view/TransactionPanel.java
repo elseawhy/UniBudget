@@ -216,7 +216,7 @@ public class TransactionPanel extends JPanel implements RefreshableView {
         JButton editButton = ThemePalette.createPrimaryButton("Edit Selected");
         editButton.addActionListener(event -> handleEditSelected());
 
-        JButton softDeleteButton = ThemePalette.createDangerButton("Soft Delete");
+        JButton softDeleteButton = ThemePalette.createDangerButton("Delete");
         softDeleteButton.addActionListener(event -> handleSoftDeleteSelected());
 
         buttonsPanel.add(categoriesButton);
@@ -405,9 +405,9 @@ public class TransactionPanel extends JPanel implements RefreshableView {
 
         int confirmation = JOptionPane.showConfirmDialog(
                 this,
-                "Move '" + selectedTransaction.getTitle() + "' to Recycle Bin (Soft Delete)?\n"
-                        + "You can restore it anytime from the Trash tab.",
-                "Confirm Soft Delete",
+                "Move '" + selectedTransaction.getTitle() + "' to Recycle Bin?\n"
+                        + "You can restore it anytime from the Recycle Bin tab.",
+                "Confirm Delete",
                 JOptionPane.YES_NO_OPTION);
 
         if (confirmation == JOptionPane.YES_OPTION) {

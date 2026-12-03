@@ -61,7 +61,7 @@ public class CategoryDialog extends JDialog {
         footerPanel.setBackground(ThemePalette.BACKGROUND);
         footerPanel.setBorder(BorderFactory.createEmptyBorder(0, 16, 12, 16));
 
-        JButton softDeleteButton = ThemePalette.createDangerButton("Soft Delete Selected");
+        JButton softDeleteButton = ThemePalette.createDangerButton("Delete Selected");
         softDeleteButton.addActionListener(event -> handleSoftDelete());
 
         JButton closeButton = new JButton("Close");
@@ -189,8 +189,8 @@ public class CategoryDialog extends JDialog {
         String categoryName = String.valueOf(tableModel.getValueAt(selectedRow, 1));
         int confirmation = JOptionPane.showConfirmDialog(
                 this,
-                "Move category '" + categoryName + "' to Recycle Bin (Soft Delete)?",
-                "Confirm Soft Delete",
+                "Move category '" + categoryName + "' to Recycle Bin?",
+                "Confirm Delete",
                 JOptionPane.YES_NO_OPTION);
         if (confirmation == JOptionPane.YES_OPTION) {
             try {

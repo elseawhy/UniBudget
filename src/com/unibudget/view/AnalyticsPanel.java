@@ -68,7 +68,7 @@ public class AnalyticsPanel extends JPanel implements RefreshableView {
 
         JPanel titleStack = new JPanel(new GridLayout(2, 1));
         titleStack.setOpaque(false);
-        JLabel titleLabel = new JLabel("Spending Analytics & Budget Comparison (JFreeChart)");
+        JLabel titleLabel = new JLabel("Spending Analytics & Budget Comparison");
         titleLabel.setFont(ThemePalette.SECTION_FONT);
         titleLabel.setForeground(ThemePalette.TEXT_PRIMARY);
         JLabel subtitleLabel = new JLabel("Visual breakdown of category expenses and monthly budget utilization.");

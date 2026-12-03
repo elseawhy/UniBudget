@@ -68,11 +68,11 @@ public class TrashPanel extends JPanel implements RefreshableView {
 
         JPanel headerCard = ThemePalette.createCardPanel(12);
         headerCard.setLayout(new BorderLayout());
-        JLabel titleLabel = new JLabel("Recycle Bin - Soft-Deleted Records");
+        JLabel titleLabel = new JLabel("Recycle Bin");
         titleLabel.setFont(ThemePalette.SECTION_FONT);
         titleLabel.setForeground(ThemePalette.TEXT_PRIMARY);
         JLabel subtitleLabel = new JLabel(
-                "Deleted items remain archived in MariaDB (DeletionTime IS NOT NULL) and can be restored anytime.");
+                "Deleted items are archived here and can be restored anytime.");
         subtitleLabel.setFont(ThemePalette.BODY_FONT);
         subtitleLabel.setForeground(ThemePalette.TEXT_MUTED);
         headerCard.add(titleLabel, BorderLayout.NORTH);
@@ -92,7 +92,7 @@ public class TrashPanel extends JPanel implements RefreshableView {
         JPanel card = ThemePalette.createCardPanel(10);
         card.setLayout(new BorderLayout(0, 8));
 
-        JPanel topRow = createSectionBar("Soft-Deleted Transactions", "Restore Selected Transaction",
+        JPanel topRow = createSectionBar("Deleted Transactions", "Restore Selected Transaction",
                 this::handleRestoreTransaction);
 
         deletedTransactionsModel = createReadOnlyTableModel(
@@ -108,7 +108,7 @@ public class TrashPanel extends JPanel implements RefreshableView {
         JPanel card = ThemePalette.createCardPanel(10);
         card.setLayout(new BorderLayout(0, 8));
 
-        JPanel topRow = createSectionBar("Soft-Deleted Budgets", "Restore Selected Budget",
+        JPanel topRow = createSectionBar("Deleted Budgets", "Restore Selected Budget",
                 this::handleRestoreBudget);
 
         deletedBudgetsModel = createReadOnlyTableModel(
@@ -124,7 +124,7 @@ public class TrashPanel extends JPanel implements RefreshableView {
         JPanel card = ThemePalette.createCardPanel(10);
         card.setLayout(new BorderLayout(0, 8));
 
-        JPanel topRow = createSectionBar("Soft-Deleted Categories", "Restore Selected Category",
+        JPanel topRow = createSectionBar("Deleted Categories", "Restore Selected Category",
                 this::handleRestoreCategory);
 
         deletedCategoriesModel = createReadOnlyTableModel(
