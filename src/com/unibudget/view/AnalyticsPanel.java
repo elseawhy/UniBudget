@@ -21,6 +21,8 @@ import javax.swing.JPanel;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
+import org.jfree.chart.axis.CategoryAxis;
+import org.jfree.chart.axis.CategoryLabelPositions;
 import org.jfree.chart.plot.CategoryPlot;
 import org.jfree.chart.plot.PiePlot;
 import org.jfree.chart.plot.PlotOrientation;
@@ -175,7 +177,7 @@ public class AnalyticsPanel extends JPanel implements RefreshableView {
 
         JFreeChart barChart = ChartFactory.createBarChart(
                 "Budget Limit vs. Actual Spent (" + monthYear + ")",
-                "Category",
+                null,
                 "Amount (RM)",
                 dataset,
                 PlotOrientation.VERTICAL,
@@ -189,6 +191,12 @@ public class AnalyticsPanel extends JPanel implements RefreshableView {
         categoryPlot.setBackgroundPaint(Color.WHITE);
         categoryPlot.setRangeGridlinePaint(ThemePalette.BORDER);
         categoryPlot.setOutlineVisible(false);
+
+        CategoryAxis domainAxis = categoryPlot.getDomainAxis();
+        domainAxis.setCategoryLabelPositions(
+                CategoryLabelPositions.createUpRotationLabelPositions(Math.PI / 6.0));
+        domainAxis.setMaximumCategoryLabelWidthRatio(1.2f);
+        domainAxis.setTickLabelFont(new Font("SansSerif", Font.PLAIN, 11));
 
         BarRenderer barRenderer = (BarRenderer) categoryPlot.getRenderer();
         barRenderer.setSeriesPaint(0, ThemePalette.PRIMARY);
