@@ -17,7 +17,7 @@ UniBudget is a Java Swing desktop application built with the **Model-View-Contro
   - Search transactions by keyword (title, notes, category, payment method) and filter by category, type (`EXPENSE` / `INCOME`), and month.
   - Add and update transactions, category limits, and monthly allowance.
 - **Soft Delete & Recycle Bin**
-  - Deleting a transaction or budget archives it (`is_deleted = 1`, `deleted_at = NOW()`) instead of hard-deleting it from MariaDB.
+  - Deleting a transaction or budget archives it (`DeletionTime = NOW()`) instead of hard-deleting it from MariaDB; active records have `DeletionTime IS NULL`.
   - Dedicated **Recycle Bin (Soft Delete)** tab lets users inspect and restore archived records with one click.
 - **Third-Party Library Integrations**
   - **JFreeChart 1.5.5** — Interactive Category Expense Pie Chart and Budget Limit vs. Actual Spent Bar Chart.
@@ -31,10 +31,10 @@ UniBudget is a Java Swing desktop application built with the **Model-View-Contro
 
 Defined in [`sql/schema.sql`](sql/schema.sql):
 
-1. `users` — Student profiles, SHA-256 hashed passwords, monthly allowance, and soft-delete flags.
-2. `categories` — Expense and income categories with descriptions and soft-delete flags.
-3. `transactions` — Student expense/income entries linked to `users` and `categories`, supporting soft delete.
-4. `budgets` — Monthly spending limits per user and expense category (`UNIQUE(user_id, category_id, month_year)`), supporting soft delete.
+1. `USER` — Student profiles, SHA-256 hashed passwords, monthly allowance, `CreationTime`, and `DeletionTime`.
+2. `CATEGORY` — Expense and income categories with descriptions, `CreationTime`, and `DeletionTime`.
+3. `TRANSACTION` — Student expense/income entries linked to `USER` and `CATEGORY`, with `CreationTime` and `DeletionTime`.
+4. `BUDGET` — Monthly spending limits per user and expense category (`UNIQUE(UserID, CategoryID, MonthYear)`), with `CreationTime` and `DeletionTime`.
 
 ---
 

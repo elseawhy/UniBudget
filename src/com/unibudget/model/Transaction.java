@@ -1,7 +1,6 @@
 package com.unibudget.model;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 /**
  * Represents a single financial transaction (expense or extra income).
@@ -18,7 +17,6 @@ public class Transaction extends BaseEntity {
     private LocalDate transactionDate;
     private String paymentMethod;
     private String notes;
-    private LocalDateTime createdAt;
 
     public Transaction() {
     }
@@ -106,13 +104,5 @@ public class Transaction extends BaseEntity {
 
     public void setNotes(String notes) {
         this.notes = notes;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
     }
 }

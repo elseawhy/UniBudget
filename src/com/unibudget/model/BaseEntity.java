@@ -4,27 +4,32 @@ import java.time.LocalDateTime;
 
 /**
  * Abstract superclass for soft-deletable database entities in UniBudget.
+ * A record is active when deletionTime is null and soft-deleted when deletionTime is set.
  */
 public abstract class BaseEntity {
 
-    private boolean deleted;
-    private LocalDateTime deletedAt;
+    private LocalDateTime creationTime;
+    private LocalDateTime deletionTime;
 
     public abstract int getEntityId();
 
     public boolean isDeleted() {
-        return deleted;
+        return deletionTime != null;
     }
 
-    public void setDeleted(boolean deleted) {
-        this.deleted = deleted;
+    public LocalDateTime getCreationTime() {
+        return creationTime;
     }
 
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
+    public void setCreationTime(LocalDateTime creationTime) {
+        this.creationTime = creationTime;
     }
 
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
+    public LocalDateTime getDeletionTime() {
+        return deletionTime;
+    }
+
+    public void setDeletionTime(LocalDateTime deletionTime) {
+        this.deletionTime = deletionTime;
     }
 }

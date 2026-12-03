@@ -6,74 +6,71 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * Automatically creates the UniBudget database, all 4 required tables,
- * and default expense/income categories on application startup if missing.
+ * Automatically creates the UniBudget database, all 4 required tables
+ * (USER, CATEGORY, TRANSACTION, BUDGET), and default categories on startup if missing.
  */
 public final class DatabaseInitializer {
 
-    private static final String CREATE_USERS_TABLE_SQL =
-            "CREATE TABLE IF NOT EXISTS users ("
-                    + "user_id INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "username VARCHAR(50) NOT NULL UNIQUE, "
-                    + "password_hash VARCHAR(64) NOT NULL, "
-                    + "full_name VARCHAR(100) NOT NULL, "
-                    + "student_id VARCHAR(20) NOT NULL, "
-                    + "monthly_allowance DECIMAL(10, 2) NOT NULL DEFAULT 1000.00, "
-                    + "is_deleted TINYINT(1) NOT NULL DEFAULT 0, "
-                    + "deleted_at TIMESTAMP NULL DEFAULT NULL, "
-                    + "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP"
+    private static final String CREATE_USER_TABLE_SQL =
+            "CREATE TABLE IF NOT EXISTS `USER` ("
+                    + "UserID INT AUTO_INCREMENT PRIMARY KEY, "
+                    + "Username VARCHAR(50) NOT NULL UNIQUE, "
+                    + "PasswordHash VARCHAR(64) NOT NULL, "
+                    + "FullName VARCHAR(100) NOT NULL, "
+                    + "StudentID VARCHAR(20) NOT NULL, "
+                    + "MonthlyAllowance DECIMAL(10, 2) NOT NULL DEFAULT 1000.00, "
+                    + "CreationTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                    + "DeletionTime TIMESTAMP NULL DEFAULT NULL"
                     + ") ENGINE=InnoDB";
 
-    private static final String CREATE_CATEGORIES_TABLE_SQL =
-            "CREATE TABLE IF NOT EXISTS categories ("
-                    + "category_id INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "category_name VARCHAR(60) NOT NULL UNIQUE, "
-                    + "category_type ENUM('EXPENSE', 'INCOME') NOT NULL DEFAULT 'EXPENSE', "
-                    + "description VARCHAR(200) DEFAULT NULL, "
-                    + "is_deleted TINYINT(1) NOT NULL DEFAULT 0, "
-                    + "deleted_at TIMESTAMP NULL DEFAULT NULL"
+    private static final String CREATE_CATEGORY_TABLE_SQL =
+            "CREATE TABLE IF NOT EXISTS `CATEGORY` ("
+                    + "CategoryID INT AUTO_INCREMENT PRIMARY KEY, "
+                    + "CategoryName VARCHAR(60) NOT NULL UNIQUE, "
+                    + "CategoryType ENUM('EXPENSE', 'INCOME') NOT NULL DEFAULT 'EXPENSE', "
+                    + "Description VARCHAR(200) DEFAULT NULL, "
+                    + "CreationTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                    + "DeletionTime TIMESTAMP NULL DEFAULT NULL"
                     + ") ENGINE=InnoDB";
 
-    private static final String CREATE_TRANSACTIONS_TABLE_SQL =
-            "CREATE TABLE IF NOT EXISTS transactions ("
-                    + "transaction_id INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "user_id INT NOT NULL, "
-                    + "category_id INT NOT NULL, "
-                    + "title VARCHAR(120) NOT NULL, "
-                    + "amount DECIMAL(10, 2) NOT NULL, "
-                    + "transaction_date DATE NOT NULL, "
-                    + "payment_method VARCHAR(30) NOT NULL DEFAULT 'Cash', "
-                    + "notes VARCHAR(255) DEFAULT NULL, "
-                    + "is_deleted TINYINT(1) NOT NULL DEFAULT 0, "
-                    + "deleted_at TIMESTAMP NULL DEFAULT NULL, "
-                    + "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
-                    + "CONSTRAINT fk_transactions_user FOREIGN KEY (user_id) REFERENCES users (user_id) "
+    private static final String CREATE_TRANSACTION_TABLE_SQL =
+            "CREATE TABLE IF NOT EXISTS `TRANSACTION` ("
+                    + "TransactionID INT AUTO_INCREMENT PRIMARY KEY, "
+                    + "UserID INT NOT NULL, "
+                    + "CategoryID INT NOT NULL, "
+                    + "Title VARCHAR(120) NOT NULL, "
+                    + "Amount DECIMAL(10, 2) NOT NULL, "
+                    + "TransactionDate DATE NOT NULL, "
+                    + "PaymentMethod VARCHAR(30) NOT NULL DEFAULT 'Cash', "
+                    + "Notes VARCHAR(255) DEFAULT NULL, "
+                    + "CreationTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                    + "DeletionTime TIMESTAMP NULL DEFAULT NULL, "
+                    + "CONSTRAINT FkTransactionUser FOREIGN KEY (UserID) REFERENCES `USER` (UserID) "
                     + "ON UPDATE CASCADE ON DELETE RESTRICT, "
-                    + "CONSTRAINT fk_transactions_category FOREIGN KEY (category_id) REFERENCES categories (category_id) "
+                    + "CONSTRAINT FkTransactionCategory FOREIGN KEY (CategoryID) REFERENCES `CATEGORY` (CategoryID) "
                     + "ON UPDATE CASCADE ON DELETE RESTRICT, "
-                    + "INDEX idx_transactions_user_date (user_id, transaction_date, is_deleted), "
-                    + "INDEX idx_transactions_category (category_id)"
+                    + "INDEX IdxTransactionUserDate (UserID, TransactionDate, DeletionTime), "
+                    + "INDEX IdxTransactionCategory (CategoryID)"
                     + ") ENGINE=InnoDB";
 
-    private static final String CREATE_BUDGETS_TABLE_SQL =
-            "CREATE TABLE IF NOT EXISTS budgets ("
-                    + "budget_id INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "user_id INT NOT NULL, "
-                    + "category_id INT NOT NULL, "
-                    + "month_year CHAR(7) NOT NULL, "
-                    + "monthly_limit DECIMAL(10, 2) NOT NULL, "
-                    + "is_deleted TINYINT(1) NOT NULL DEFAULT 0, "
-                    + "deleted_at TIMESTAMP NULL DEFAULT NULL, "
-                    + "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
-                    + "CONSTRAINT fk_budgets_user FOREIGN KEY (user_id) REFERENCES users (user_id) "
+    private static final String CREATE_BUDGET_TABLE_SQL =
+            "CREATE TABLE IF NOT EXISTS `BUDGET` ("
+                    + "BudgetID INT AUTO_INCREMENT PRIMARY KEY, "
+                    + "UserID INT NOT NULL, "
+                    + "CategoryID INT NOT NULL, "
+                    + "MonthYear CHAR(7) NOT NULL, "
+                    + "MonthlyLimit DECIMAL(10, 2) NOT NULL, "
+                    + "CreationTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                    + "DeletionTime TIMESTAMP NULL DEFAULT NULL, "
+                    + "CONSTRAINT FkBudgetUser FOREIGN KEY (UserID) REFERENCES `USER` (UserID) "
                     + "ON UPDATE CASCADE ON DELETE RESTRICT, "
-                    + "CONSTRAINT fk_budgets_category FOREIGN KEY (category_id) REFERENCES categories (category_id) "
+                    + "CONSTRAINT FkBudgetCategory FOREIGN KEY (CategoryID) REFERENCES `CATEGORY` (CategoryID) "
                     + "ON UPDATE CASCADE ON DELETE RESTRICT, "
-                    + "UNIQUE KEY uq_budget_user_category_month (user_id, category_id, month_year)"
+                    + "UNIQUE KEY UqBudgetUserCategoryMonth (UserID, CategoryID, MonthYear)"
                     + ") ENGINE=InnoDB";
 
     private static final String SEED_DEFAULT_CATEGORIES_SQL =
-            "INSERT IGNORE INTO categories (category_name, category_type, description) VALUES "
+            "INSERT IGNORE INTO `CATEGORY` (CategoryName, CategoryType, Description) VALUES "
                     + "('Food & Dining', 'EXPENSE', 'Meals, cafe drinks, and groceries'), "
                     + "('Transport', 'EXPENSE', 'Fuel, e-hailing, bus, and parking'), "
                     + "('Hostel & Utilities', 'EXPENSE', 'Rent, electricity, water, and internet'), "
@@ -123,10 +120,10 @@ public final class DatabaseInitializer {
                 config.getUsername(),
                 config.getPassword());
                 Statement schemaStatement = databaseConnection.createStatement()) {
-            schemaStatement.executeUpdate(CREATE_USERS_TABLE_SQL);
-            schemaStatement.executeUpdate(CREATE_CATEGORIES_TABLE_SQL);
-            schemaStatement.executeUpdate(CREATE_TRANSACTIONS_TABLE_SQL);
-            schemaStatement.executeUpdate(CREATE_BUDGETS_TABLE_SQL);
+            schemaStatement.executeUpdate(CREATE_USER_TABLE_SQL);
+            schemaStatement.executeUpdate(CREATE_CATEGORY_TABLE_SQL);
+            schemaStatement.executeUpdate(CREATE_TRANSACTION_TABLE_SQL);
+            schemaStatement.executeUpdate(CREATE_BUDGET_TABLE_SQL);
             schemaStatement.executeUpdate(SEED_DEFAULT_CATEGORIES_SQL);
         }
     }

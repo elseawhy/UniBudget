@@ -1,7 +1,5 @@
 package com.unibudget.model;
 
-import java.time.LocalDateTime;
-
 /**
  * Represents a student user account in UniBudget.
  */
@@ -13,7 +11,6 @@ public class User extends BaseEntity {
     private String fullName;
     private String studentId;
     private double monthlyAllowance;
-    private LocalDateTime createdAt;
 
     public User() {
     }
@@ -84,13 +81,5 @@ public class User extends BaseEntity {
 
     public void setMonthlyAllowance(double monthlyAllowance) {
         this.monthlyAllowance = monthlyAllowance;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
     }
 }
