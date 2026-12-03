@@ -263,6 +263,36 @@ public class TransactionDAO {
         return totalsByCategory;
     }
 
+    public Map<String, Double> getDailyExpenseTotalsForMonth(int userId, String monthYear) throws SQLException {
+        String query = "SELECT DATE_FORMAT(transactionRow.TransactionDate, '%d %b') AS DayLabel, "
+                + "transactionRow.TransactionDate AS RawDate, "
+                + "COALESCE(SUM(transactionRow.Amount), 0.0) AS DailyTotal "
+                + "FROM `TRANSACTION` transactionRow "
+                + "INNER JOIN `CATEGORY` categoryRow ON transactionRow.CategoryID = categoryRow.CategoryID "
+                + "WHERE transactionRow.UserID = ? "
+                + "AND transactionRow.DeletionTime IS NULL "
+                + "AND categoryRow.CategoryType = ? "
+                + "AND DATE_FORMAT(transactionRow.TransactionDate, '%Y-%m') = ? "
+                + "GROUP BY RawDate, DayLabel "
+                + "ORDER BY RawDate ASC";
+
+        Map<String, Double> dailyTotals = new LinkedHashMap<>();
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, userId);
+            statement.setString(2, Category.TYPE_EXPENSE);
+            statement.setString(3, monthYear);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    dailyTotals.put(
+                            resultSet.getString("DayLabel"),
+                            resultSet.getDouble("DailyTotal"));
+                }
+            }
+        }
+        return dailyTotals;
+    }
+
     private Transaction mapRow(ResultSet resultSet) throws SQLException {
         Transaction transaction = new Transaction();
         transaction.setTransactionId(resultSet.getInt("TransactionID"));

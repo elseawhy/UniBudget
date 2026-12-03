@@ -74,6 +74,10 @@ public class TransactionController {
         return transactionDAO.getExpenseTotalsByCategory(userId, monthYear);
     }
 
+    public Map<String, Double> getDailyExpenseTotalsForMonth(int userId, String monthYear) throws SQLException {
+        return transactionDAO.getDailyExpenseTotalsForMonth(userId, monthYear);
+    }
+
     private void validateTransaction(Transaction transaction) throws ValidationException {
         if (transaction == null) {
             throw new ValidationException("Transaction details are required.");
