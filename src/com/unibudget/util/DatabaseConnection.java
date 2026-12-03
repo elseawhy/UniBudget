@@ -21,6 +21,17 @@ public final class DatabaseConnection {
         return cachedConfig;
     }
 
+    public static synchronized void setConfig(DatabaseConfig newConfig) {
+        if (newConfig == null) {
+            throw new IllegalArgumentException("DatabaseConfig must not be null.");
+        }
+        cachedConfig = newConfig;
+    }
+
+    public static synchronized void reloadConfig() {
+        cachedConfig = DatabaseConfig.load();
+    }
+
     public static Connection getConnection() throws SQLException {
         DatabaseConfig config = getConfig();
         return DriverManager.getConnection(

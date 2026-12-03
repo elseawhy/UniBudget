@@ -87,8 +87,22 @@ public final class DatabaseInitializer {
     private DatabaseInitializer() {
     }
 
+    public static void testServerConnection(DatabaseConfig config) throws SQLException {
+        try (Connection serverConnection = DriverManager.getConnection(
+                config.getServerJdbcUrl(),
+                config.getUsername(),
+                config.getPassword())) {
+            if (serverConnection == null || !serverConnection.isValid(3)) {
+                throw new SQLException("MariaDB server connection validation failed.");
+            }
+        }
+    }
+
     public static void initializeDatabase() throws SQLException {
-        DatabaseConfig config = DatabaseConnection.getConfig();
+        initializeDatabase(DatabaseConnection.getConfig());
+    }
+
+    public static void initializeDatabase(DatabaseConfig config) throws SQLException {
         String databaseName = config.getDatabaseName();
         if (databaseName == null || !databaseName.matches("[A-Za-z0-9_]+")) {
             throw new IllegalArgumentException("Invalid database name: " + databaseName);
@@ -104,7 +118,10 @@ public final class DatabaseInitializer {
                             + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
         }
 
-        try (Connection databaseConnection = DatabaseConnection.getConnection();
+        try (Connection databaseConnection = DriverManager.getConnection(
+                config.getJdbcUrl(),
+                config.getUsername(),
+                config.getPassword());
                 Statement schemaStatement = databaseConnection.createStatement()) {
             schemaStatement.executeUpdate(CREATE_USERS_TABLE_SQL);
             schemaStatement.executeUpdate(CREATE_CATEGORIES_TABLE_SQL);

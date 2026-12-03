@@ -1,8 +1,10 @@
 package com.unibudget.util;
 
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -33,6 +35,50 @@ public final class DatabaseConfig {
         this.databaseName = databaseName;
         this.username = username;
         this.password = password;
+    }
+
+    public static DatabaseConfig of(
+            String host,
+            String port,
+            String databaseName,
+            String username,
+            String password) {
+        String cleanHost = (host == null || host.isBlank()) ? DEFAULT_HOST : host.trim();
+        String cleanPort = (port == null || port.isBlank()) ? DEFAULT_PORT : port.trim();
+        String cleanDatabase = (databaseName == null || databaseName.isBlank()) ? DEFAULT_DATABASE : databaseName.trim();
+        String cleanUsername = (username == null || username.isBlank()) ? DEFAULT_USERNAME : username.trim();
+        String cleanPassword = password == null ? "" : password;
+        return new DatabaseConfig(cleanHost, cleanPort, cleanDatabase, cleanUsername, cleanPassword);
+    }
+
+    public static boolean hasSavedConfigFile() {
+        return Files.exists(Paths.get(DEFAULT_CONFIG_PATH));
+    }
+
+    public static Path getConfigFilePath() {
+        return Paths.get(DEFAULT_CONFIG_PATH);
+    }
+
+    public void saveToDisk() throws IOException {
+        saveToDisk(Paths.get(DEFAULT_CONFIG_PATH));
+    }
+
+    public void saveToDisk(Path targetPath) throws IOException {
+        Path parentDirectory = targetPath.getParent();
+        if (parentDirectory != null && !Files.exists(parentDirectory)) {
+            Files.createDirectories(parentDirectory);
+        }
+
+        Properties properties = new Properties();
+        properties.setProperty("db.host", host);
+        properties.setProperty("db.port", port);
+        properties.setProperty("db.name", databaseName);
+        properties.setProperty("db.username", username);
+        properties.setProperty("db.password", password);
+
+        try (OutputStream outputStream = new FileOutputStream(targetPath.toFile())) {
+            properties.store(outputStream, "UniBudget Local MariaDB Configuration");
+        }
     }
 
     public static DatabaseConfig load() {
