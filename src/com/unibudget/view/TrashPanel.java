@@ -64,7 +64,7 @@ public class TrashPanel extends JPanel implements RefreshableView {
         titleLabel.setFont(ThemePalette.SECTION_FONT);
         titleLabel.setForeground(ThemePalette.TEXT_PRIMARY);
         JLabel subtitleLabel = new JLabel(
-                "Deleted items remain archived in MariaDB (is_deleted = 1) and can be restored anytime.");
+                "Deleted items remain archived in MariaDB (DeletionTime IS NOT NULL) and can be restored anytime.");
         subtitleLabel.setFont(ThemePalette.BODY_FONT);
         subtitleLabel.setForeground(ThemePalette.TEXT_MUTED);
         headerCard.add(titleLabel, BorderLayout.NORTH);
@@ -167,7 +167,7 @@ public class TrashPanel extends JPanel implements RefreshableView {
                         transaction.getTitle(),
                         transaction.getCategoryName(),
                         CurrencyFormatter.formatRinggit(transaction.getAmount()),
-                        transaction.getDeletedAt() != null ? transaction.getDeletedAt().format(TIMESTAMP_FORMATTER) : "-"
+                        transaction.getDeletionTime() != null ? transaction.getDeletionTime().format(TIMESTAMP_FORMATTER) : "-"
                 });
             }
 
@@ -179,7 +179,7 @@ public class TrashPanel extends JPanel implements RefreshableView {
                         budget.getCategoryName(),
                         budget.getMonthYear(),
                         CurrencyFormatter.formatRinggit(budget.getMonthlyLimit()),
-                        budget.getDeletedAt() != null ? budget.getDeletedAt().format(TIMESTAMP_FORMATTER) : "-"
+                        budget.getDeletionTime() != null ? budget.getDeletionTime().format(TIMESTAMP_FORMATTER) : "-"
                 });
             }
         } catch (SQLException exception) {

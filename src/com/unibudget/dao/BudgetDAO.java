@@ -11,15 +11,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Data Access Object for monthly category budgets with live spending aggregation,
- * soft delete, and restore operations.
+ * Data Access Object for monthly category budgets in the BUDGET table
+ * with live spending aggregation, soft delete via DeletionTime, and restore operations.
  */
 public class BudgetDAO {
 
     public void saveOrReactivate(Budget budget) throws SQLException {
-        String query = "INSERT INTO budgets (user_id, category_id, month_year, monthly_limit, is_deleted, deleted_at) "
-                + "VALUES (?, ?, ?, ?, 0, NULL) "
-                + "ON DUPLICATE KEY UPDATE monthly_limit = VALUES(monthly_limit), is_deleted = 0, deleted_at = NULL";
+        String query = "INSERT INTO `BUDGET` (UserID, CategoryID, MonthYear, MonthlyLimit, DeletionTime) "
+                + "VALUES (?, ?, ?, ?, NULL) "
+                + "ON DUPLICATE KEY UPDATE MonthlyLimit = VALUES(MonthlyLimit), DeletionTime = NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -32,8 +32,8 @@ public class BudgetDAO {
     }
 
     public boolean updateMonthlyLimit(int budgetId, int userId, double newMonthlyLimit) throws SQLException {
-        String query = "UPDATE budgets SET monthly_limit = ? "
-                + "WHERE budget_id = ? AND user_id = ? AND is_deleted = 0";
+        String query = "UPDATE `BUDGET` SET MonthlyLimit = ? "
+                + "WHERE BudgetID = ? AND UserID = ? AND DeletionTime IS NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -45,8 +45,8 @@ public class BudgetDAO {
     }
 
     public boolean softDelete(int budgetId, int userId) throws SQLException {
-        String query = "UPDATE budgets SET is_deleted = 1, deleted_at = NOW() "
-                + "WHERE budget_id = ? AND user_id = ? AND is_deleted = 0";
+        String query = "UPDATE `BUDGET` SET DeletionTime = NOW() "
+                + "WHERE BudgetID = ? AND UserID = ? AND DeletionTime IS NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -57,8 +57,8 @@ public class BudgetDAO {
     }
 
     public boolean restore(int budgetId, int userId) throws SQLException {
-        String query = "UPDATE budgets SET is_deleted = 0, deleted_at = NULL "
-                + "WHERE budget_id = ? AND user_id = ? AND is_deleted = 1";
+        String query = "UPDATE `BUDGET` SET DeletionTime = NULL "
+                + "WHERE BudgetID = ? AND UserID = ? AND DeletionTime IS NOT NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -69,24 +69,24 @@ public class BudgetDAO {
     }
 
     public List<Budget> findActiveWithSpendingByUserAndMonth(int userId, String monthYear) throws SQLException {
-        String query = "SELECT budget_row.budget_id, budget_row.user_id, budget_row.category_id, "
-                + "category_row.category_name, budget_row.month_year, budget_row.monthly_limit, "
-                + "COALESCE(SUM(transaction_row.amount), 0.0) AS spent_amount, "
-                + "budget_row.is_deleted, budget_row.deleted_at "
-                + "FROM budgets budget_row "
-                + "INNER JOIN categories category_row ON budget_row.category_id = category_row.category_id "
-                + "LEFT JOIN transactions transaction_row "
-                + "  ON transaction_row.user_id = budget_row.user_id "
-                + "  AND transaction_row.category_id = budget_row.category_id "
-                + "  AND transaction_row.is_deleted = 0 "
-                + "  AND DATE_FORMAT(transaction_row.transaction_date, '%Y-%m') = budget_row.month_year "
-                + "WHERE budget_row.user_id = ? "
-                + "AND budget_row.month_year = ? "
-                + "AND budget_row.is_deleted = 0 "
-                + "GROUP BY budget_row.budget_id, budget_row.user_id, budget_row.category_id, "
-                + "category_row.category_name, budget_row.month_year, budget_row.monthly_limit, "
-                + "budget_row.is_deleted, budget_row.deleted_at "
-                + "ORDER BY category_row.category_name ASC";
+        String query = "SELECT budgetRow.BudgetID, budgetRow.UserID, budgetRow.CategoryID, "
+                + "categoryRow.CategoryName, budgetRow.MonthYear, budgetRow.MonthlyLimit, "
+                + "COALESCE(SUM(transactionRow.Amount), 0.0) AS SpentAmount, "
+                + "budgetRow.CreationTime, budgetRow.DeletionTime "
+                + "FROM `BUDGET` budgetRow "
+                + "INNER JOIN `CATEGORY` categoryRow ON budgetRow.CategoryID = categoryRow.CategoryID "
+                + "LEFT JOIN `TRANSACTION` transactionRow "
+                + "  ON transactionRow.UserID = budgetRow.UserID "
+                + "  AND transactionRow.CategoryID = budgetRow.CategoryID "
+                + "  AND transactionRow.DeletionTime IS NULL "
+                + "  AND DATE_FORMAT(transactionRow.TransactionDate, '%Y-%m') = budgetRow.MonthYear "
+                + "WHERE budgetRow.UserID = ? "
+                + "AND budgetRow.MonthYear = ? "
+                + "AND budgetRow.DeletionTime IS NULL "
+                + "GROUP BY budgetRow.BudgetID, budgetRow.UserID, budgetRow.CategoryID, "
+                + "categoryRow.CategoryName, budgetRow.MonthYear, budgetRow.MonthlyLimit, "
+                + "budgetRow.CreationTime, budgetRow.DeletionTime "
+                + "ORDER BY categoryRow.CategoryName ASC";
 
         List<Budget> budgets = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
@@ -103,13 +103,13 @@ public class BudgetDAO {
     }
 
     public List<Budget> findDeletedByUser(int userId) throws SQLException {
-        String query = "SELECT budget_row.budget_id, budget_row.user_id, budget_row.category_id, "
-                + "category_row.category_name, budget_row.month_year, budget_row.monthly_limit, "
-                + "0.0 AS spent_amount, budget_row.is_deleted, budget_row.deleted_at "
-                + "FROM budgets budget_row "
-                + "INNER JOIN categories category_row ON budget_row.category_id = category_row.category_id "
-                + "WHERE budget_row.user_id = ? AND budget_row.is_deleted = 1 "
-                + "ORDER BY budget_row.deleted_at DESC, budget_row.budget_id DESC";
+        String query = "SELECT budgetRow.BudgetID, budgetRow.UserID, budgetRow.CategoryID, "
+                + "categoryRow.CategoryName, budgetRow.MonthYear, budgetRow.MonthlyLimit, "
+                + "0.0 AS SpentAmount, budgetRow.CreationTime, budgetRow.DeletionTime "
+                + "FROM `BUDGET` budgetRow "
+                + "INNER JOIN `CATEGORY` categoryRow ON budgetRow.CategoryID = categoryRow.CategoryID "
+                + "WHERE budgetRow.UserID = ? AND budgetRow.DeletionTime IS NOT NULL "
+                + "ORDER BY budgetRow.DeletionTime DESC, budgetRow.BudgetID DESC";
 
         List<Budget> deletedBudgets = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
@@ -126,18 +126,22 @@ public class BudgetDAO {
 
     private Budget mapRow(ResultSet resultSet) throws SQLException {
         Budget budget = new Budget();
-        budget.setBudgetId(resultSet.getInt("budget_id"));
-        budget.setUserId(resultSet.getInt("user_id"));
-        budget.setCategoryId(resultSet.getInt("category_id"));
-        budget.setCategoryName(resultSet.getString("category_name"));
-        budget.setMonthYear(resultSet.getString("month_year"));
-        budget.setMonthlyLimit(resultSet.getDouble("monthly_limit"));
-        budget.setSpentAmount(resultSet.getDouble("spent_amount"));
-        budget.setDeleted(resultSet.getInt("is_deleted") == 1);
+        budget.setBudgetId(resultSet.getInt("BudgetID"));
+        budget.setUserId(resultSet.getInt("UserID"));
+        budget.setCategoryId(resultSet.getInt("CategoryID"));
+        budget.setCategoryName(resultSet.getString("CategoryName"));
+        budget.setMonthYear(resultSet.getString("MonthYear"));
+        budget.setMonthlyLimit(resultSet.getDouble("MonthlyLimit"));
+        budget.setSpentAmount(resultSet.getDouble("SpentAmount"));
 
-        Timestamp deletedTimestamp = resultSet.getTimestamp("deleted_at");
-        if (deletedTimestamp != null) {
-            budget.setDeletedAt(deletedTimestamp.toLocalDateTime());
+        Timestamp creationTimestamp = resultSet.getTimestamp("CreationTime");
+        if (creationTimestamp != null) {
+            budget.setCreationTime(creationTimestamp.toLocalDateTime());
+        }
+
+        Timestamp deletionTimestamp = resultSet.getTimestamp("DeletionTime");
+        if (deletionTimestamp != null) {
+            budget.setDeletionTime(deletionTimestamp.toLocalDateTime());
         }
         return budget;
     }

@@ -10,14 +10,14 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 
 /**
- * Data Access Object for student user accounts in the users table.
+ * Data Access Object for student user accounts in the USER table.
  */
 public class UserDAO {
 
     public User findActiveByUsername(String username) throws SQLException {
-        String query = "SELECT user_id, username, password_hash, full_name, student_id, "
-                + "monthly_allowance, is_deleted, deleted_at, created_at "
-                + "FROM users WHERE username = ? AND is_deleted = 0";
+        String query = "SELECT UserID, Username, PasswordHash, FullName, StudentID, "
+                + "MonthlyAllowance, CreationTime, DeletionTime "
+                + "FROM `USER` WHERE Username = ? AND DeletionTime IS NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -32,9 +32,9 @@ public class UserDAO {
     }
 
     public User findById(int userId) throws SQLException {
-        String query = "SELECT user_id, username, password_hash, full_name, student_id, "
-                + "monthly_allowance, is_deleted, deleted_at, created_at "
-                + "FROM users WHERE user_id = ? AND is_deleted = 0";
+        String query = "SELECT UserID, Username, PasswordHash, FullName, StudentID, "
+                + "MonthlyAllowance, CreationTime, DeletionTime "
+                + "FROM `USER` WHERE UserID = ? AND DeletionTime IS NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -49,7 +49,7 @@ public class UserDAO {
     }
 
     public boolean existsByUsername(String username) throws SQLException {
-        String query = "SELECT 1 FROM users WHERE username = ?";
+        String query = "SELECT 1 FROM `USER` WHERE Username = ?";
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, username);
@@ -60,7 +60,7 @@ public class UserDAO {
     }
 
     public User create(User user) throws SQLException {
-        String query = "INSERT INTO users (username, password_hash, full_name, student_id, monthly_allowance) "
+        String query = "INSERT INTO `USER` (Username, PasswordHash, FullName, StudentID, MonthlyAllowance) "
                 + "VALUES (?, ?, ?, ?, ?)";
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -82,7 +82,7 @@ public class UserDAO {
     }
 
     public boolean updateMonthlyAllowance(int userId, double newAllowance) throws SQLException {
-        String query = "UPDATE users SET monthly_allowance = ? WHERE user_id = ? AND is_deleted = 0";
+        String query = "UPDATE `USER` SET MonthlyAllowance = ? WHERE UserID = ? AND DeletionTime IS NULL";
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setDouble(1, newAllowance);
@@ -92,7 +92,7 @@ public class UserDAO {
     }
 
     public boolean softDelete(int userId) throws SQLException {
-        String query = "UPDATE users SET is_deleted = 1, deleted_at = NOW() WHERE user_id = ?";
+        String query = "UPDATE `USER` SET DeletionTime = NOW() WHERE UserID = ? AND DeletionTime IS NULL";
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setInt(1, userId);
@@ -102,22 +102,21 @@ public class UserDAO {
 
     private User mapRow(ResultSet resultSet) throws SQLException {
         User user = new User();
-        user.setUserId(resultSet.getInt("user_id"));
-        user.setUsername(resultSet.getString("username"));
-        user.setPasswordHash(resultSet.getString("password_hash"));
-        user.setFullName(resultSet.getString("full_name"));
-        user.setStudentId(resultSet.getString("student_id"));
-        user.setMonthlyAllowance(resultSet.getDouble("monthly_allowance"));
-        user.setDeleted(resultSet.getInt("is_deleted") == 1);
+        user.setUserId(resultSet.getInt("UserID"));
+        user.setUsername(resultSet.getString("Username"));
+        user.setPasswordHash(resultSet.getString("PasswordHash"));
+        user.setFullName(resultSet.getString("FullName"));
+        user.setStudentId(resultSet.getString("StudentID"));
+        user.setMonthlyAllowance(resultSet.getDouble("MonthlyAllowance"));
 
-        Timestamp deletedTimestamp = resultSet.getTimestamp("deleted_at");
-        if (deletedTimestamp != null) {
-            user.setDeletedAt(deletedTimestamp.toLocalDateTime());
+        Timestamp creationTimestamp = resultSet.getTimestamp("CreationTime");
+        if (creationTimestamp != null) {
+            user.setCreationTime(creationTimestamp.toLocalDateTime());
         }
 
-        Timestamp createdTimestamp = resultSet.getTimestamp("created_at");
-        if (createdTimestamp != null) {
-            user.setCreatedAt(createdTimestamp.toLocalDateTime());
+        Timestamp deletionTimestamp = resultSet.getTimestamp("DeletionTime");
+        if (deletionTimestamp != null) {
+            user.setDeletionTime(deletionTimestamp.toLocalDateTime());
         }
         return user;
     }

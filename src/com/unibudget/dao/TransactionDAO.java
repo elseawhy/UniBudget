@@ -16,14 +16,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Data Access Object for student expense and income transactions.
- * Supports search, filtering, updates, soft delete, restore, and monthly aggregations.
+ * Data Access Object for student expense and income records in the TRANSACTION table.
+ * Supports search, filtering, updates, soft delete via DeletionTime, restore, and aggregations.
  */
 public class TransactionDAO {
 
     public Transaction create(Transaction transaction) throws SQLException {
-        String query = "INSERT INTO transactions "
-                + "(user_id, category_id, title, amount, transaction_date, payment_method, notes) "
+        String query = "INSERT INTO `TRANSACTION` "
+                + "(UserID, CategoryID, Title, Amount, TransactionDate, PaymentMethod, Notes) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -47,9 +47,9 @@ public class TransactionDAO {
     }
 
     public boolean update(Transaction transaction) throws SQLException {
-        String query = "UPDATE transactions "
-                + "SET category_id = ?, title = ?, amount = ?, transaction_date = ?, payment_method = ?, notes = ? "
-                + "WHERE transaction_id = ? AND user_id = ? AND is_deleted = 0";
+        String query = "UPDATE `TRANSACTION` "
+                + "SET CategoryID = ?, Title = ?, Amount = ?, TransactionDate = ?, PaymentMethod = ?, Notes = ? "
+                + "WHERE TransactionID = ? AND UserID = ? AND DeletionTime IS NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -66,8 +66,8 @@ public class TransactionDAO {
     }
 
     public boolean softDelete(int transactionId, int userId) throws SQLException {
-        String query = "UPDATE transactions SET is_deleted = 1, deleted_at = NOW() "
-                + "WHERE transaction_id = ? AND user_id = ? AND is_deleted = 0";
+        String query = "UPDATE `TRANSACTION` SET DeletionTime = NOW() "
+                + "WHERE TransactionID = ? AND UserID = ? AND DeletionTime IS NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -78,8 +78,8 @@ public class TransactionDAO {
     }
 
     public boolean restore(int transactionId, int userId) throws SQLException {
-        String query = "UPDATE transactions SET is_deleted = 0, deleted_at = NULL "
-                + "WHERE transaction_id = ? AND user_id = ? AND is_deleted = 1";
+        String query = "UPDATE `TRANSACTION` SET DeletionTime = NULL "
+                + "WHERE TransactionID = ? AND UserID = ? AND DeletionTime IS NOT NULL";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -90,13 +90,13 @@ public class TransactionDAO {
     }
 
     public Transaction findById(int transactionId, int userId) throws SQLException {
-        String query = "SELECT transaction_row.transaction_id, transaction_row.user_id, transaction_row.category_id, "
-                + "category_row.category_name, category_row.category_type, transaction_row.title, "
-                + "transaction_row.amount, transaction_row.transaction_date, transaction_row.payment_method, "
-                + "transaction_row.notes, transaction_row.is_deleted, transaction_row.deleted_at, transaction_row.created_at "
-                + "FROM transactions transaction_row "
-                + "INNER JOIN categories category_row ON transaction_row.category_id = category_row.category_id "
-                + "WHERE transaction_row.transaction_id = ? AND transaction_row.user_id = ?";
+        String query = "SELECT transactionRow.TransactionID, transactionRow.UserID, transactionRow.CategoryID, "
+                + "categoryRow.CategoryName, categoryRow.CategoryType, transactionRow.Title, "
+                + "transactionRow.Amount, transactionRow.TransactionDate, transactionRow.PaymentMethod, "
+                + "transactionRow.Notes, transactionRow.CreationTime, transactionRow.DeletionTime "
+                + "FROM `TRANSACTION` transactionRow "
+                + "INNER JOIN `CATEGORY` categoryRow ON transactionRow.CategoryID = categoryRow.CategoryID "
+                + "WHERE transactionRow.TransactionID = ? AND transactionRow.UserID = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -118,28 +118,28 @@ public class TransactionDAO {
             Integer categoryId,
             String categoryType) throws SQLException {
         StringBuilder queryBuilder = new StringBuilder();
-        queryBuilder.append("SELECT transaction_row.transaction_id, transaction_row.user_id, ")
-                .append("transaction_row.category_id, category_row.category_name, category_row.category_type, ")
-                .append("transaction_row.title, transaction_row.amount, transaction_row.transaction_date, ")
-                .append("transaction_row.payment_method, transaction_row.notes, transaction_row.is_deleted, ")
-                .append("transaction_row.deleted_at, transaction_row.created_at ")
-                .append("FROM transactions transaction_row ")
-                .append("INNER JOIN categories category_row ON transaction_row.category_id = category_row.category_id ")
-                .append("WHERE transaction_row.user_id = ? AND transaction_row.is_deleted = 0 ");
+        queryBuilder.append("SELECT transactionRow.TransactionID, transactionRow.UserID, ")
+                .append("transactionRow.CategoryID, categoryRow.CategoryName, categoryRow.CategoryType, ")
+                .append("transactionRow.Title, transactionRow.Amount, transactionRow.TransactionDate, ")
+                .append("transactionRow.PaymentMethod, transactionRow.Notes, ")
+                .append("transactionRow.CreationTime, transactionRow.DeletionTime ")
+                .append("FROM `TRANSACTION` transactionRow ")
+                .append("INNER JOIN `CATEGORY` categoryRow ON transactionRow.CategoryID = categoryRow.CategoryID ")
+                .append("WHERE transactionRow.UserID = ? AND transactionRow.DeletionTime IS NULL ");
 
         List<Object> parameters = new ArrayList<>();
         parameters.add(userId);
 
         if (monthYear != null && !monthYear.isBlank()) {
-            queryBuilder.append("AND DATE_FORMAT(transaction_row.transaction_date, '%Y-%m') = ? ");
+            queryBuilder.append("AND DATE_FORMAT(transactionRow.TransactionDate, '%Y-%m') = ? ");
             parameters.add(monthYear.trim());
         }
 
         if (keyword != null && !keyword.isBlank()) {
-            queryBuilder.append("AND (LOWER(transaction_row.title) LIKE ? ")
-                    .append("OR LOWER(COALESCE(transaction_row.notes, '')) LIKE ? ")
-                    .append("OR LOWER(category_row.category_name) LIKE ? ")
-                    .append("OR LOWER(transaction_row.payment_method) LIKE ?) ");
+            queryBuilder.append("AND (LOWER(transactionRow.Title) LIKE ? ")
+                    .append("OR LOWER(COALESCE(transactionRow.Notes, '')) LIKE ? ")
+                    .append("OR LOWER(categoryRow.CategoryName) LIKE ? ")
+                    .append("OR LOWER(transactionRow.PaymentMethod) LIKE ?) ");
             String searchPattern = "%" + keyword.trim().toLowerCase() + "%";
             parameters.add(searchPattern);
             parameters.add(searchPattern);
@@ -148,16 +148,16 @@ public class TransactionDAO {
         }
 
         if (categoryId != null && categoryId > 0) {
-            queryBuilder.append("AND transaction_row.category_id = ? ");
+            queryBuilder.append("AND transactionRow.CategoryID = ? ");
             parameters.add(categoryId);
         }
 
         if (categoryType != null && !categoryType.isBlank() && !"ALL".equalsIgnoreCase(categoryType)) {
-            queryBuilder.append("AND category_row.category_type = ? ");
+            queryBuilder.append("AND categoryRow.CategoryType = ? ");
             parameters.add(categoryType.trim().toUpperCase());
         }
 
-        queryBuilder.append("ORDER BY transaction_row.transaction_date DESC, transaction_row.transaction_id DESC");
+        queryBuilder.append("ORDER BY transactionRow.TransactionDate DESC, transactionRow.TransactionID DESC");
 
         List<Transaction> transactions = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
@@ -175,14 +175,14 @@ public class TransactionDAO {
     }
 
     public List<Transaction> findDeletedByUser(int userId) throws SQLException {
-        String query = "SELECT transaction_row.transaction_id, transaction_row.user_id, transaction_row.category_id, "
-                + "category_row.category_name, category_row.category_type, transaction_row.title, "
-                + "transaction_row.amount, transaction_row.transaction_date, transaction_row.payment_method, "
-                + "transaction_row.notes, transaction_row.is_deleted, transaction_row.deleted_at, transaction_row.created_at "
-                + "FROM transactions transaction_row "
-                + "INNER JOIN categories category_row ON transaction_row.category_id = category_row.category_id "
-                + "WHERE transaction_row.user_id = ? AND transaction_row.is_deleted = 1 "
-                + "ORDER BY transaction_row.deleted_at DESC, transaction_row.transaction_id DESC";
+        String query = "SELECT transactionRow.TransactionID, transactionRow.UserID, transactionRow.CategoryID, "
+                + "categoryRow.CategoryName, categoryRow.CategoryType, transactionRow.Title, "
+                + "transactionRow.Amount, transactionRow.TransactionDate, transactionRow.PaymentMethod, "
+                + "transactionRow.Notes, transactionRow.CreationTime, transactionRow.DeletionTime "
+                + "FROM `TRANSACTION` transactionRow "
+                + "INNER JOIN `CATEGORY` categoryRow ON transactionRow.CategoryID = categoryRow.CategoryID "
+                + "WHERE transactionRow.UserID = ? AND transactionRow.DeletionTime IS NOT NULL "
+                + "ORDER BY transactionRow.DeletionTime DESC, transactionRow.TransactionID DESC";
 
         List<Transaction> deletedTransactions = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
@@ -198,13 +198,13 @@ public class TransactionDAO {
     }
 
     public double getTotalByTypeForMonth(int userId, String monthYear, String categoryType) throws SQLException {
-        String query = "SELECT COALESCE(SUM(transaction_row.amount), 0.0) AS total_amount "
-                + "FROM transactions transaction_row "
-                + "INNER JOIN categories category_row ON transaction_row.category_id = category_row.category_id "
-                + "WHERE transaction_row.user_id = ? "
-                + "AND transaction_row.is_deleted = 0 "
-                + "AND DATE_FORMAT(transaction_row.transaction_date, '%Y-%m') = ? "
-                + "AND category_row.category_type = ?";
+        String query = "SELECT COALESCE(SUM(transactionRow.Amount), 0.0) AS TotalAmount "
+                + "FROM `TRANSACTION` transactionRow "
+                + "INNER JOIN `CATEGORY` categoryRow ON transactionRow.CategoryID = categoryRow.CategoryID "
+                + "WHERE transactionRow.UserID = ? "
+                + "AND transactionRow.DeletionTime IS NULL "
+                + "AND DATE_FORMAT(transactionRow.TransactionDate, '%Y-%m') = ? "
+                + "AND categoryRow.CategoryType = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -213,7 +213,7 @@ public class TransactionDAO {
             statement.setString(3, categoryType);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    return resultSet.getDouble("total_amount");
+                    return resultSet.getDouble("TotalAmount");
                 }
             }
         }
@@ -221,15 +221,15 @@ public class TransactionDAO {
     }
 
     public Map<String, Double> getExpenseTotalsByCategory(int userId, String monthYear) throws SQLException {
-        String query = "SELECT category_row.category_name, COALESCE(SUM(transaction_row.amount), 0.0) AS total_spent "
-                + "FROM transactions transaction_row "
-                + "INNER JOIN categories category_row ON transaction_row.category_id = category_row.category_id "
-                + "WHERE transaction_row.user_id = ? "
-                + "AND transaction_row.is_deleted = 0 "
-                + "AND category_row.category_type = ? "
-                + "AND DATE_FORMAT(transaction_row.transaction_date, '%Y-%m') = ? "
-                + "GROUP BY category_row.category_name "
-                + "ORDER BY total_spent DESC";
+        String query = "SELECT categoryRow.CategoryName, COALESCE(SUM(transactionRow.Amount), 0.0) AS TotalSpent "
+                + "FROM `TRANSACTION` transactionRow "
+                + "INNER JOIN `CATEGORY` categoryRow ON transactionRow.CategoryID = categoryRow.CategoryID "
+                + "WHERE transactionRow.UserID = ? "
+                + "AND transactionRow.DeletionTime IS NULL "
+                + "AND categoryRow.CategoryType = ? "
+                + "AND DATE_FORMAT(transactionRow.TransactionDate, '%Y-%m') = ? "
+                + "GROUP BY categoryRow.CategoryName "
+                + "ORDER BY TotalSpent DESC";
 
         Map<String, Double> totalsByCategory = new LinkedHashMap<>();
         try (Connection connection = DatabaseConnection.getConnection();
@@ -240,8 +240,8 @@ public class TransactionDAO {
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     totalsByCategory.put(
-                            resultSet.getString("category_name"),
-                            resultSet.getDouble("total_spent"));
+                            resultSet.getString("CategoryName"),
+                            resultSet.getDouble("TotalSpent"));
                 }
             }
         }
@@ -250,31 +250,30 @@ public class TransactionDAO {
 
     private Transaction mapRow(ResultSet resultSet) throws SQLException {
         Transaction transaction = new Transaction();
-        transaction.setTransactionId(resultSet.getInt("transaction_id"));
-        transaction.setUserId(resultSet.getInt("user_id"));
-        transaction.setCategoryId(resultSet.getInt("category_id"));
-        transaction.setCategoryName(resultSet.getString("category_name"));
-        transaction.setCategoryType(resultSet.getString("category_type"));
-        transaction.setTitle(resultSet.getString("title"));
-        transaction.setAmount(resultSet.getDouble("amount"));
+        transaction.setTransactionId(resultSet.getInt("TransactionID"));
+        transaction.setUserId(resultSet.getInt("UserID"));
+        transaction.setCategoryId(resultSet.getInt("CategoryID"));
+        transaction.setCategoryName(resultSet.getString("CategoryName"));
+        transaction.setCategoryType(resultSet.getString("CategoryType"));
+        transaction.setTitle(resultSet.getString("Title"));
+        transaction.setAmount(resultSet.getDouble("Amount"));
 
-        Date transactionSqlDate = resultSet.getDate("transaction_date");
+        Date transactionSqlDate = resultSet.getDate("TransactionDate");
         if (transactionSqlDate != null) {
             transaction.setTransactionDate(transactionSqlDate.toLocalDate());
         }
 
-        transaction.setPaymentMethod(resultSet.getString("payment_method"));
-        transaction.setNotes(resultSet.getString("notes"));
-        transaction.setDeleted(resultSet.getInt("is_deleted") == 1);
+        transaction.setPaymentMethod(resultSet.getString("PaymentMethod"));
+        transaction.setNotes(resultSet.getString("Notes"));
 
-        Timestamp deletedTimestamp = resultSet.getTimestamp("deleted_at");
-        if (deletedTimestamp != null) {
-            transaction.setDeletedAt(deletedTimestamp.toLocalDateTime());
+        Timestamp creationTimestamp = resultSet.getTimestamp("CreationTime");
+        if (creationTimestamp != null) {
+            transaction.setCreationTime(creationTimestamp.toLocalDateTime());
         }
 
-        Timestamp createdTimestamp = resultSet.getTimestamp("created_at");
-        if (createdTimestamp != null) {
-            transaction.setCreatedAt(createdTimestamp.toLocalDateTime());
+        Timestamp deletionTimestamp = resultSet.getTimestamp("DeletionTime");
+        if (deletionTimestamp != null) {
+            transaction.setDeletionTime(deletionTimestamp.toLocalDateTime());
         }
         return transaction;
     }
