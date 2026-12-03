@@ -72,6 +72,11 @@ public final class DatabaseConfig {
         return defaultValue;
     }
 
+    public String getServerJdbcUrl() {
+        return "jdbc:mariadb://" + host + ":" + port
+                + "/?useUnicode=true&characterEncoding=utf8mb4";
+    }
+
     public String getJdbcUrl() {
         return "jdbc:mariadb://" + host + ":" + port + "/" + databaseName
                 + "?useUnicode=true&characterEncoding=utf8mb4";
