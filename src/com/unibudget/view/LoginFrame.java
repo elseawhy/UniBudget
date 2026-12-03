@@ -5,6 +5,7 @@ import com.unibudget.model.User;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -56,13 +57,31 @@ public class LoginFrame extends JFrame {
 
         JTabbedPane tabbedPane = new JTabbedPane();
         tabbedPane.setFont(ThemePalette.BOLD_BODY_FONT);
-        tabbedPane.setBorder(BorderFactory.createEmptyBorder(14, 24, 18, 24));
+        tabbedPane.setBorder(BorderFactory.createEmptyBorder(14, 24, 8, 24));
         tabbedPane.addTab("Sign In", createLoginPanel());
         tabbedPane.addTab("Register Account", createRegisterPanel());
         add(tabbedPane, BorderLayout.CENTER);
+        add(createFooterBar(), BorderLayout.SOUTH);
 
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private JPanel createFooterBar() {
+        JPanel footerPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 24, 8));
+        footerPanel.setBackground(ThemePalette.BACKGROUND);
+
+        JButton databaseSettingsButton = new JButton("Database Settings...");
+        databaseSettingsButton.setFocusPainted(false);
+        databaseSettingsButton.addActionListener(event -> {
+            DatabaseSetupDialog setupDialog = new DatabaseSetupDialog(
+                    this,
+                    "Update your saved MariaDB connection credentials below.");
+            setupDialog.setVisible(true);
+        });
+
+        footerPanel.add(databaseSettingsButton);
+        return footerPanel;
     }
 
     private JPanel createHeaderBanner() {

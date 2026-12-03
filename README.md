@@ -58,15 +58,13 @@ src/com/unibudget/
 - **JDK 17+** (tested on OpenJDK 27)
 - **MariaDB** or **MySQL** running on `localhost:3306`
 
-### 1. Configure Database Credentials
-Copy the example configuration file and enter your local MariaDB/MySQL credentials:
-```bash
-cp config/database.properties.example config/database.properties
-```
+### 1. First Launch & Automatic Database Setup
+Simply run the application—on first boot, **UniBudget opens a Database Connection Setup dialog** where you enter your MariaDB/MySQL host, port, database name, username, and password:
+- Click **Test Connection** to verify your credentials.
+- Click **Save & Connect** to save settings locally to `config/database.properties` (gitignored) and automatically create `unibudget_db`, all 4 tables, and the 9 default categories.
+- Subsequent launches remember your saved credentials automatically, and you can update them anytime via **Database Settings...** on the Sign In screen.
 
-### 2. Automatic Database Setup (Optional Demo Seed Data)
-On first launch, **UniBudget automatically creates `unibudget_db`, all 4 tables, and the 9 default categories** if they do not exist yet.
-
+### 2. Optional Demo Seed Data
 If you also want sample demo transactions and budgets preloaded (`student1` / `password123`), optionally import `sql/seed.sql`:
 ```bash
 mariadb -u root -p < sql/schema.sql
